@@ -1,0 +1,9 @@
+# Adapt paths to the SAME workspace and package ABI as EasyWordy.
+snapshot: lts-24.65
+packages: [.]
+extra-deps:
+- /bwork/wrkspc/karlin/Projets/Fudd/EasyWordy/easywordy
+- /bwork/wrkspc/karlin/Projets/Fudd/EasyWordy/Wapp/Lib/Natives/General
+- /bwork/wrkspc/karlin/Projets/Fudd/EasyWordy/Lib/inline-js/inline-js
+- /bwork/wrkspc/karlin/Projets/Fudd/EasyWordy/Lib/inline-js/inline-js-core
+system-ghc: true

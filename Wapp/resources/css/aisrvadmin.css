@@ -1,0 +1,55 @@
+/* AiSrvAdmin — AI Operations Observatory. Scoped to application content. */
+.aisrvadmin-wapp,.ais-prototype {margin:0;background:#0b1220;color:#e5edf7;font:15px/1.5 Inter,system-ui,sans-serif;}
+.ais-app {--bg:#0b1220;--surface:#111d30;--raised:#16263c;--ink:#e5edf7;--muted:#a1b3ca;--line:#2a3b53;--accent:#64d9eb;--on-accent:#08232c;--green:#63e6ad;--amber:#fbbf24;--error:#ff9a9a; color:var(--ink);background:var(--bg);min-height:100dvh;font:15px/1.5 Inter,system-ui,sans-serif;color-scheme:dark;}
+.ais-app[data-theme=light]{--bg:#f1f5f9;--surface:#fff;--raised:#e8eff6;--ink:#14223a;--muted:#4d6075;--line:#cad5e1;--accent:#006b80;--on-accent:#fff;--green:#126a48;--amber:#8c5700;--error:#a62626;color-scheme:light;}
+.ais-app *{box-sizing:border-box;min-width:0;}
+.ais-app h1,.ais-app h2,.ais-app h3,.ais-app p{margin:0;}
+.ais-app h1{font-size:clamp(1.65rem,3.5vw,2.55rem);line-height:1.12;letter-spacing:-.04em;font-weight:750;}
+.ais-app h2{font-size:.9rem;font-weight:650;color:var(--muted);}
+.ais-app h3{font-size:1.08rem;line-height:1.35;overflow-wrap:anywhere;}
+.ais-app :focus-visible{outline:2px solid var(--accent);outline-offset:3px;}
+.ais-top{display:flex;align-items:center;gap:16px;padding:16px clamp(16px,3vw,36px);border-bottom:1px solid var(--line);background:var(--surface);}
+.ais-brand{display:flex;align-items:center;gap:12px;font-size:1.18rem;letter-spacing:-.035em;}
+.ais-mark{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:linear-gradient(145deg,#29bdd0,#5865c5);color:#081623;font-weight:900;letter-spacing:-.06em;}
+.ais-environment{margin-inline-start:auto;color:var(--muted);font-size:.85rem;}
+.ais-layout{display:grid;grid-template-columns:228px minmax(0,1fr);max-width:1600px;margin:auto;min-height:calc(100dvh - 72px);}
+.ais-nav{padding:28px 16px;border-inline-end:1px solid var(--line);display:flex;flex-direction:column;gap:12px;}
+.ais-nav h2{padding-inline:10px;margin-top:8px;}
+.ais-nav-list{display:grid;gap:3px;}
+.ais-button,.ais-primary,.ais-app summary{font:inherit;cursor:pointer;min-height:42px;}
+.ais-button,.ais-primary{border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);padding:8px 14px;white-space:normal;}
+.ais-nav .ais-button{border-color:transparent;text-align:left;background:transparent;}
+.ais-nav .ais-button:hover,.ais-nav .ais-button:focus-visible,.ais-nav .ais-button[aria-current=page]{background:var(--raised);color:var(--accent);}
+.ais-nav .ais-future{color:var(--muted);}
+.ais-primary{background:var(--accent);color:var(--on-accent);font-weight:700;border-color:transparent;justify-self:start;}
+.ais-button:hover{border-color:var(--accent);}
+.ais-workspace{padding:clamp(18px,4vw,48px);min-width:0;align-self:start;}
+.ais-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px;flex-wrap:wrap;}
+.ais-heading p{margin-top:8px;}
+.ais-note{font-size:.9rem;color:var(--muted);overflow-wrap:anywhere;}
+.ais-hero{padding:clamp(24px,6vw,68px);border:1px solid var(--line);border-radius:20px;background:radial-gradient(ellipse at top right,#28b9d01c,transparent 62%),var(--surface);display:grid;gap:18px;justify-items:start;}
+.ais-hero h1{font-size:clamp(2rem,5vw,3.7rem);max-width:16ch;}
+.ais-hero p{max-width:60ch;color:var(--muted);}
+.ais-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:19px 0;border-bottom:1px solid var(--line);align-items:start;}
+.ais-row-main{display:grid;gap:4px;overflow-wrap:anywhere;}
+.ais-row-side{padding-top:3px;}
+.ais-status{font-size:.82rem;font-weight:650;white-space:nowrap;display:inline-flex;gap:6px;align-items:center;color:var(--muted);}
+.ais-status::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;}
+.ais-status-1{color:var(--green);}.ais-status-2{color:var(--amber);}
+.ais-disclosure{grid-column:1/-1;}
+.ais-app summary{display:list-item;color:var(--accent);padding:10px 0;}
+.ais-add{padding:8px 18px;border:1px solid var(--line);border-radius:12px;background:var(--surface);margin-bottom:10px;}
+.ais-id{font:12px/1.5 ui-monospace,monospace;color:var(--muted);overflow-wrap:anywhere;margin-bottom:8px!important;}
+.ais-form{display:grid;gap:12px;max-width:680px;padding:14px 0 18px;}
+.ais-field{display:grid;gap:5px;font-weight:550;}
+.ais-field input,.ais-field textarea,.ais-field select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);padding:10px 12px;border-radius:8px;min-height:44px;}
+.ais-field textarea{resize:vertical;}.ais-field input[readonly]{color:var(--muted);}
+.ais-feedback{padding:14px;border-inline-start:3px solid var(--green);background:var(--surface);margin-bottom:14px!important;overflow-wrap:anywhere;}
+.ais-error{border-color:var(--error);color:var(--error);white-space:pre-wrap;}.ais-empty{color:var(--muted);padding:24px 0;}
+.ais-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0;}
+.ais-metric{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:17px;display:grid;gap:5px;}.ais-metric strong{font-size:1.7rem;font-variant-numeric:tabular-nums;}
+.ais-chart{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;margin:18px 0;}.ais-chart svg{width:100%;height:auto;display:block;}
+.ais-prototype [hidden]{display:none!important;}
+.wapp-auth-gate{max-width:520px;margin:12vh auto;padding:24px;background:#111d30;border:1px solid #2a3b53;border-radius:18px;}.wapp-auth-gate button{margin:8px 8px 0 0;padding:10px 14px;}
+@media(max-width:760px){.ais-layout{grid-template-columns:1fr;}.ais-nav{border-inline-end:0;border-bottom:1px solid var(--line);padding:12px 16px;gap:5px;}.ais-nav-list{display:flex;overflow-x:auto;gap:6px;padding-bottom:4px;}.ais-nav .ais-button{flex:none;border:1px solid var(--line);}.ais-nav h2{padding:0;}.ais-top{padding:12px;gap:8px;}.ais-brand{font-size:1.02rem;gap:8px;}.ais-environment{font-size:.75rem;}.ais-top .ais-button{padding:6px 10px;}.ais-workspace{padding:18px 16px;}.ais-metrics{grid-template-columns:repeat(2,minmax(0,1fr));}.ais-metric strong{font-size:1.35rem;}}
+@media(prefers-reduced-motion:reduce){.ais-app *{scroll-behavior:auto!important;transition:none!important;}}

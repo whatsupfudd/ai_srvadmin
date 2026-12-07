@@ -1,0 +1,32 @@
+{-# LANGUAGE OverloadedStrings #-}
+module Wapp.Apps.AiSrvAdmin.Ops where
+import qualified Data.Aeson as A
+import qualified Data.ByteString.Lazy as Lbs
+import Data.Text (Text)
+import qualified Data.Text as T
+import Hasql.Pool (Pool)
+import Wapp.Apps.AiSrvAdmin.Types
+import qualified Wapp.Apps.AiSrvAdmin.Read as R
+import qualified Wapp.Apps.AiSrvAdmin.Write as W
+
+type NativeLibFunction = Pool -> (A.Value, Maybe Text) -> IO (Either String Lbs.ByteString)
+-- Development sandbox: no principal or role checks, no API transport.
+listCatalogue :: NativeLibFunction
+listCatalogue pool (raw,_) = case A.fromJSON raw of
+  A.Error e -> respond (failure (Failure "invalid_request" (T.pack e)))
+  A.Success (ListRequest c) -> do
+    r <- R.list pool c
+    respond $ either failure (\rows -> success c rows Nothing) r
+
+saveProvider :: NativeLibFunction
+saveProvider pool (raw,_) = case A.fromJSON raw of
+  A.Error e -> respond (failure (Failure "invalid_request" (T.pack e)))
+  A.Success p -> case validateProvider p of
+    Left m -> respond (failure (Failure "invalid_request" m))
+    Right valid -> do
+      r <- W.saveProvider pool valid
+      -- Return committed row directly, not a potentially failing subsequent read.
+      respond $ either failure (\x -> success Providers [x] (Just "Provider saved. Reload to see the full catalogue.")) r
+
+respond :: A.Value -> IO (Either String Lbs.ByteString)
+respond = pure . Right . A.encode

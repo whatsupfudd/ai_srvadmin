@@ -1,0 +1,21 @@
+# Elm
+Wapp/elm-stuff
+# Build output
+Wapp/build/
+# Node modules
+Wapp/node_modules
+# Haskell build output
+Native/.stack-work
+a.out
+# System dependant stuff:
+Global/
+Lib/
+# Editor files
+.vscode
+.idea
+*.swp
+*.swo
+# OS files
+.DS_Store
+._*
+aisrvadmin.yaml
