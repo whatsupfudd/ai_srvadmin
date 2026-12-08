@@ -4,7 +4,8 @@ import Html.String as H exposing (Html)
 import Html.String.Attributes as A
 import Html.Htmx as Mx
 import AiSrvAdmin.Components.Ui as Ui
-import AiSrvAdmin.Domain.Catalogue as C
+import AiSrvAdmin.Components.Activity as Activity
+import AiSrvAdmin.Domain.Activity as AD
 import AiSrvAdmin.Domain.Overview as O
 
 openButton : String -> Html msg
@@ -135,7 +136,7 @@ providerRow row = H.tr []
 
 providerPanel : List O.ProviderActivity -> Html msg
 providerPanel rows = H.section [ A.class "ais-overview-panel" ]
-    [ H.div [ A.class "ais-panel-heading" ] [ H.h2 [] [ H.text "Provider activity" ], Ui.browse C.Providers "Providers" ]
+    [ H.div [ A.class "ais-panel-heading" ] [ H.h2 [] [ H.text "Provider activity" ], Ui.provisionButton "Provisioning" ]
     , if List.isEmpty rows then H.p [ A.class "ais-empty" ] [ H.text "No provider activity in this period." ] else
         H.div [ A.class "ais-overview-table-scroll" ]
             [ H.table [ A.class "ais-overview-table ais-provider-table" ]
@@ -145,19 +146,19 @@ providerPanel rows = H.section [ A.class "ais-overview-panel" ]
 
 inventoryPanel : O.Inventory -> Html msg
 inventoryPanel i = H.section [ A.class "ais-overview-panel" ]
-    [ H.div [ A.class "ais-panel-heading" ] [ H.h2 [] [ H.text "Resource catalogue" ], H.span [ A.class "ais-note" ] [ H.text "Current configuration" ] ]
+    [ H.div [ A.class "ais-panel-heading" ] [ H.h2 [] [ H.text "Resource catalogue" ], Ui.provisionButton "Provisioning" ]
     , H.div [ A.class "ais-inventory-grid" ]
-        [ inventoryItem C.Providers "Enabled providers" i.providersEnabled
-        , inventoryItem C.Models "Enabled models" i.modelsEnabled
-        , inventoryItem C.Deployments "Enabled deployments" i.deploymentsEnabled
-        , inventoryItem C.Consumers "Enabled consumers" i.consumersEnabled
-        , inventoryItem C.Grants "Enabled grants" i.grantsEnabled
-        , inventoryItem C.Grants "Catalogue-eligible grants" i.grantsEligible ]
+        [ inventoryItem "Enabled providers" i.providersEnabled
+        , inventoryItem "Enabled models" i.modelsEnabled
+        , inventoryItem "Enabled deployments" i.deploymentsEnabled
+        , inventoryItem "Enabled consumers" i.consumersEnabled
+        , inventoryItem "Enabled grants" i.grantsEnabled
+        , inventoryItem "Catalogue-eligible grants" i.grantsEligible ]
     , H.p [ A.class "ais-note" ] [ H.text "Enabled and eligible are configuration states, not live provider health." ] ]
 
-inventoryItem : C.Catalogue -> String -> String -> Html msg
-inventoryItem c label value = H.div [ A.class "ais-inventory-item" ]
-    [ H.strong [] [ H.text value ], Ui.browse c label ]
+inventoryItem : String -> String -> Html msg
+inventoryItem label value = H.div [ A.class "ais-inventory-item" ]
+    [ H.strong [] [ H.text value ], H.span [ A.class "ais-note" ] [ H.text label ] ]
 
 attentionPanel : O.Overview -> Html msg
 attentionPanel overview =
@@ -173,13 +174,13 @@ attentionPanel overview =
             , metric "Structured · overdue" o.scDeadlinePassed "Still recorded running; deadline passed"
             , metric "Enabled grants not eligible" i.grantsIneligible "Configuration prevents catalogue eligibility"
             , metric "Provider accounts to review" i.accountsCredentialIssues "Enabled accounts with unsupported auth or unusable credential configuration" ]
-        , H.div [ A.class "ais-panel-heading ais-attention-note" ] [ H.p [ A.class "ais-note" ] [ H.text "Outstanding is not a live queue size. No health probe or inference is run by this view." ], H.div [ A.class "ais-attention-links" ] [ Ui.browse C.Grants "Resource grants", Ui.browse C.Accounts "Provider accounts" ] ] ]
+        , H.div [ A.class "ais-panel-heading ais-attention-note" ] [ H.p [ A.class "ais-note" ] [ H.text "Outstanding is not a live queue size. No health probe or inference is run by this view." ], H.div [ A.class "ais-attention-links" ] [ Activity.openWith { activityDefault | period = "all", ledger = "invocation", outcome = "unresolved" } "Unresolved requests", Activity.openWith { activityDefault | period = "all", ledger = "structured", outcome = "overdue" } "Overdue requests", Ui.provisionButton "Provisioning" ] ] ]
 
 content : O.Overview -> Html msg
 content overview = region
     [ H.header [ A.class "ais-heading ais-overview-heading" ]
         [ H.div [] [ H.h1 [] [ H.text "Overview" ], H.p [ A.class "ais-note" ] [ H.text ("Observed activity · " ++ O.label overview.period) ] ]
-        , refreshButton overview.period "Refresh" False False ]
+        , H.div [ A.class "ais-inline" ] [ Activity.openWith { activityDefault | period = O.key overview.period } "Explore activity", refreshButton overview.period "Refresh" False False ] ]
     , H.div [ A.class "ais-overview-toolbar" ]
         [ H.div [ A.class "ais-periods", A.attribute "role" "group", A.attribute "aria-label" "Activity period" ]
             (List.map (\p -> refreshButton p (O.key p) (p == overview.period) True) O.periods)
@@ -194,3 +195,7 @@ content overview = region
         , H.p [] [ H.text "Invocations and structured requests are separate ledgers; no combined total or cross-ledger success rate is implied. Outcomes are observed as of this read, not restricted to the submission interval." ]
         , H.p [] [ H.text "A recorded response takes precedence over error/timeout evidence. Without a response, the latest error/timeout is used; other execution markers do not establish completion. Unknown and unresolved outcomes are excluded from terminal success shares. A dash means there is no known terminal denominator." ]
         , H.p [] [ H.text "Detailed tokens, generation times, asset sizes, pricing and comparative analysis are developed in the consumption and analysis workstreams." ] ] ]
+
+
+activityDefault : AD.Query
+activityDefault = AD.defaultQuery

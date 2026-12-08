@@ -4,6 +4,9 @@ import qualified Data.Aeson as A
 import Wapp.Apps.AiSrvAdmin.Types
 import qualified Wapp.Apps.AiSrvAdmin.Overview.Types as O
 
+import qualified Wapp.Apps.AiSrvAdmin.Activity.Types as AT
+import qualified Wapp.Apps.AiSrvAdmin.Provision.Types as PT
+
 check :: String -> Bool -> IO ()
 check label ok = if ok then putStrLn ("PASS: " ++ label) else fail label
 
@@ -32,3 +35,26 @@ main = do
         [O.Bucket "2026-12-07T12:00:00.000000Z" "2026-12-07T12:05:00.000000Z" "2" "1"]
         [O.ProviderActivity "Fixture provider" "snapshot" "2" "1"]
   check "overview typed projection round-trip" (A.eitherDecode (A.encode overview) == Right overview)
+
+  let activityDefault = AT.ActivityQuery "24h" "all" "all" "" "" ""
+  check "activity default query" (A.eitherDecode "{}" == Right activityDefault)
+  check "activity invalid period" (case A.eitherDecode "{\"period\":\"5h\"}" :: Either String AT.ActivityQuery of Left _ -> True; _ -> False)
+  check "activity invalid ledger" (case A.eitherDecode "{\"ledger\":\"other\"}" :: Either String AT.ActivityQuery of Left _ -> True; _ -> False)
+  check "activity invalid outcome" (case A.eitherDecode "{\"outcome\":\"other\"}" :: Either String AT.ActivityQuery of Left _ -> True; _ -> False)
+  check "activity trim search" (A.eitherDecode "{\"search\":\"  provider  \"}" == Right (AT.ActivityQuery "24h" "all" "all" "provider" "" ""))
+  check "activity malformed cursor" (case A.eitherDecode "{\"cursorTime\":\"bad\",\"cursorKey\":\"i:1\"}" :: Either String AT.ActivityQuery of Left _ -> True; _ -> False)
+  check "activity partial cursor" (case A.eitherDecode "{\"cursorKey\":\"i:1\"}" :: Either String AT.ActivityQuery of Left _ -> True; _ -> False)
+  let paged = AT.ActivityQuery "all" "invocation" "response" "lab" "2026-12-07T12:00:00.000000Z" "i:4"
+  check "activity cursor round trip" (A.eitherDecode (A.encode paged) == Right paged)
+  check "activity scoped identities" (AT.normalKey "i:2147483647" == Just "i:2147483647" && AT.normalKey "i:2147483648" == Nothing && AT.normalKey "i:0" == Nothing && AT.normalKey "s:not-a-uuid" == Nothing)
+  check "activity UUID normalisation" (AT.normalKey "s:AAAAAAAA-AAAA-AAAA-AAAA-AAAAAAAAAAAA" == Just "s:aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa")
+  let e = AT.Entry "i:4" "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa" "invocation" "2026-12-07T12:00:00Z" "response" "Lab" "snapshot" "Consumer" "Model" "message"
+      page = AT.ActivityPage paged "2026-12-07T13:00:00Z" "UTC" [e] False
+      none = AT.Preview Nothing Nothing False False
+      binary = AT.Preview Nothing (Just "123456") True False
+      usage = AT.Usage (Just "9007199254740993") Nothing (Just "0") Nothing
+      detail = AT.Detail e "2026-12-07T13:00:00Z" "UTC" none none Nothing (Just "2000") Nothing Nothing Nothing none [] "0" [AT.Response "r" "2026-12-07T12:00:02Z" 3 binary] "1" [AT.AssetLink "a" Nothing Nothing "9007199254740993" 1 1 "r"] "1" (Just usage)
+  check "activity typed page round trip" (A.eitherDecode (A.encode page) == Right page)
+  check "activity typed detail precision and nulls" (A.eitherDecode (A.encode detail) == Right detail)
+  let tree = PT.Tree [PT.Node "providers" "" "group" "Providers" "" Nothing "",PT.Node "p:1" "providers" "provider" "Lab" "Example" (Just 1) "uuid"]
+  check "provision tree round trip" (A.eitherDecode (A.encode tree) == Right tree)

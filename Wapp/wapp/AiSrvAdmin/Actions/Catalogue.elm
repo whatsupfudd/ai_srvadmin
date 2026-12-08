@@ -20,7 +20,10 @@ save _ raw =
 loaded : R.CompContinuation msg
 loaded _ raw = R.Forward
     [ case D.decodeValue (R.resultParser C.responseDecoder) raw of
-        Ok (C.Accepted result) -> Ui.catalogueView result
+        Ok (C.Accepted result) ->
+            case result.notice of
+                Just _ -> Ui.providerCommitView result
+                Nothing -> Ui.catalogueView result
         Ok (C.Rejected code msg) -> Ui.errorView code msg
         Err _ -> Ui.errorView "invalid_result" "Unexpected Native result. Check the server logs."
     ]

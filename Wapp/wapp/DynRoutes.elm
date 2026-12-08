@@ -3,9 +3,11 @@ import Dict as D
 import FunctionRouter exposing (run)
 import AiSrvAdmin.Actions.Catalogue as C
 import AiSrvAdmin.Actions.Overview as O
+import AiSrvAdmin.Actions.Activity as A
+import AiSrvAdmin.Actions.Provision as P
 main =
     let
-        registrations = C.registrations ++ O.registrations
+        registrations = C.registrations ++ O.registrations ++ A.registrations ++ P.registrations
         functions = D.fromList (List.map (\(label,action,_) -> (label,action)) registrations)
         continuations = D.fromList (List.concatMap (\(label,_,handlers) -> List.map (\(recipient,handler) -> (label ++ "." ++ recipient,handler)) handlers) registrations)
     in

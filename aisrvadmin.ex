@@ -34,3 +34,23 @@ functions:
   action:
     Function:
       DynRoutes: aisRefreshOverview
+- id: aisProvision
+  action:
+    Function:
+      DynRoutes: aisProvision
+- id: aisActivity
+  action:
+    Function:
+      DynRoutes: aisActivity
+- id: aisActivityFilter
+  action:
+    Function:
+      DynRoutes: aisActivityFilter
+- id: aisActivityPage
+  action:
+    Function:
+      DynRoutes: aisActivityPage
+- id: aisRequestDetail
+  action:
+    Function:
+      DynRoutes: aisRequestDetail

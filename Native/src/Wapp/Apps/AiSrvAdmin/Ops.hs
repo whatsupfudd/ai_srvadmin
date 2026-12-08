@@ -11,6 +11,10 @@ import qualified Wapp.Apps.AiSrvAdmin.Write as W
 import qualified Wapp.Apps.AiSrvAdmin.Overview.Types as O
 import qualified Wapp.Apps.AiSrvAdmin.Overview.Read as OR
 
+import qualified Wapp.Apps.AiSrvAdmin.Activity.Types as AT
+import qualified Wapp.Apps.AiSrvAdmin.Activity.Read as AR
+import qualified Wapp.Apps.AiSrvAdmin.Provision.Read as PR
+
 type NativeLibFunction = Pool -> (A.Value, Maybe Text) -> IO (Either String Lbs.ByteString)
 -- Development sandbox: no principal or role checks, no API transport.
 listCatalogue :: NativeLibFunction
@@ -40,3 +44,20 @@ getOverview pool (raw,_) = case A.fromJSON raw of
   A.Success (O.OverviewRequest p) -> do
     r <- OR.getOverview pool p
     respond $ either failure (\x -> A.object ["ok" A..= True, "data" A..= x]) r
+
+
+listActivity :: NativeLibFunction
+listActivity pool (raw,_) = case A.fromJSON raw of
+  A.Error e -> respond (failure (Failure "invalid_request" (T.pack e)))
+  A.Success q -> AR.listActivity pool q >>= respond . either failure envelope
+
+getRequestDetail :: NativeLibFunction
+getRequestDetail pool (raw,_) = case A.fromJSON raw of
+  A.Error e -> respond (failure (Failure "invalid_request" (T.pack e)))
+  A.Success (AT.DetailRequest k) -> AR.getDetail pool k >>= respond . either failure envelope
+
+getProvisionTree :: NativeLibFunction
+getProvisionTree pool _ = PR.getTree pool >>= respond . either failure envelope
+
+envelope :: A.ToJSON a => a -> A.Value
+envelope x = A.object ["ok" A..= True,"data" A..= x]

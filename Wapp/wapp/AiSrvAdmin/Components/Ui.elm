@@ -10,6 +10,9 @@ region children = H.section [ A.id "ais-workspace", A.class "ais-workspace", A.a
 browse : C.Catalogue -> String -> Html msg
 browse c title = H.button (Mx.invokeWithSwap "#ais-workspace" "aisBrowse" [ ("catalogue", Mx.strL (C.key c)) ] [ A.type_ "button", A.class "ais-button" ]) [ H.text title ]
 
+provisionButton : String -> Html msg
+provisionButton title = H.button (Mx.invokeWithSwap "#ais-workspace" "aisProvision" [] [ A.type_ "button", A.class "ais-button" ]) [ H.text title ]
+
 statusLabel : Int -> String
 statusLabel i =
     case i of
@@ -48,7 +51,7 @@ catalogueView : C.CatalogueResult -> Html msg
 catalogueView result = region
     ([ H.header [ A.class "ais-heading" ]
         [ H.div [] [ H.h1 [] [ H.text (C.label result.catalogue) ], H.p [ A.class "ais-note" ] [ H.text (if result.notice == Nothing then String.fromInt (List.length result.rows) ++ " records" else "Committed change") ] ]
-        , browse result.catalogue "Reload catalogue"
+        , H.div [ A.class "ais-inline" ] [ provisionButton "Back to provisioning", browse result.catalogue "Reload catalogue" ]
         ]
     ] ++ (case result.notice of
         Just n -> [ H.p [ A.class "ais-feedback", A.attribute "role" "status" ] [ H.text n ] ]
@@ -59,10 +62,16 @@ catalogueView result = region
 
 errorView : String -> String -> Html msg
 errorView code msg = region
-    [ H.h1 [] [ H.text "Operation not completed" ], H.p [ A.class "ais-feedback ais-error", A.attribute "role" "alert" ] [ H.text msg ], H.p [ A.class "ais-note" ] [ H.text code ], browse C.Providers "Open providers" ]
+    [ H.h1 [] [ H.text "Operation not completed" ], H.p [ A.class "ais-feedback ais-error", A.attribute "role" "alert" ] [ H.text msg ], H.p [ A.class "ais-note" ] [ H.text code ], provisionButton "Open provisioning" ]
 
 initial : Html msg
-initial = region [ H.div [ A.class "ais-hero" ] [ H.p [ A.class "ais-note" ] [ H.text "AI Server / administration" ], H.h1 [] [ H.text "Manage your AI resources." ], H.p [] [ H.text "Configure services, inspect deployments and understand resource access from one workspace." ], browse C.Providers "Open provider catalogue" ] ]
+initial = region [ H.div [ A.class "ais-hero" ] [ H.p [ A.class "ais-note" ] [ H.text "AI Server / administration" ], H.h1 [] [ H.text "Manage your AI resources." ], H.p [] [ H.text "Configure services, inspect deployments and understand resource access from one workspace." ], provisionButton "Open provisioning" ] ]
 
 planned : String -> Html msg
-planned section = region [ H.h1 [] [ H.text section ], H.p [ A.class "ais-note" ] [ H.text "Scheduled after administrative feature validation." ], browse C.Providers "Back to administration" ]
+planned section = region [ H.h1 [] [ H.text section ], H.p [ A.class "ais-note" ] [ H.text "Scheduled after administrative feature validation." ], provisionButton "Back to provisioning" ]
+
+providerCommitView : C.CatalogueResult -> Html msg
+providerCommitView result = region
+    ([ H.header [ A.class "ais-heading" ] [ H.h1 [] [ H.text "Provider saved" ], provisionButton "Return to provisioning" ]
+     , H.p [ A.class "ais-feedback", A.attribute "role" "status" ] [ H.text (Maybe.withDefault "Provider change committed." result.notice) ]
+     ] ++ List.map (rowView C.Providers) result.rows)

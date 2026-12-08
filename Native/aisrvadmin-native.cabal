@@ -5,7 +5,7 @@ cabal-version: 1.12
 -- see: https://github.com/sol/hpack
 
 name:           aisrvadmin-native
-version:        0.2.0.0
+version:        0.3.0.0
 build-type:     Simple
 
 library
@@ -19,6 +19,11 @@ library
       Wapp.Apps.AiSrvAdmin.Overview.Types
       Wapp.Apps.AiSrvAdmin.Overview.Statements
       Wapp.Apps.AiSrvAdmin.Overview.Read
+      Wapp.Apps.AiSrvAdmin.Activity.Types
+      Wapp.Apps.AiSrvAdmin.Activity.Statements
+      Wapp.Apps.AiSrvAdmin.Activity.Read
+      Wapp.Apps.AiSrvAdmin.Provision.Types
+      Wapp.Apps.AiSrvAdmin.Provision.Read
   other-modules:
       Paths_aisrvadmin_native
   hs-source-dirs:
@@ -32,6 +37,7 @@ library
     , hasql-pool
     , hasql-th
     , text
+    , time
     , uuid
     , vector
   default-language: Haskell2010
@@ -53,6 +59,7 @@ test-suite contracts
     , hasql-pool
     , hasql-th
     , text
+    , time
     , uuid
     , vector
   default-language: Haskell2010
