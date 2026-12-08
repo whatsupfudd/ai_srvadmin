@@ -78,3 +78,19 @@ functions:
   action:
     Function:
       DynRoutes: aisConsumerSave
+- id: aisConsumption
+  action:
+    Function:
+      DynRoutes: aisConsumption
+- id: aisRefreshConsumption
+  action:
+    Function:
+      DynRoutes: aisRefreshConsumption
+- id: aisPricingEditor
+  action:
+    Function:
+      DynRoutes: aisPricingEditor
+- id: aisPricingSave
+  action:
+    Function:
+      DynRoutes: aisPricingSave

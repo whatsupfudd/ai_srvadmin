@@ -23,6 +23,9 @@ import qualified Wapp.Apps.AiSrvAdmin.Resource.Write as RW
 import qualified Wapp.Apps.AiSrvAdmin.Consumer.Read as CR
 import qualified Wapp.Apps.AiSrvAdmin.Consumer.Write as CW
 
+import qualified Wapp.Apps.AiSrvAdmin.Usage.Read as UR
+import qualified Wapp.Apps.AiSrvAdmin.Usage.Write as UW
+
 type NativeLibFunction = Pool -> (A.Value, Maybe Text) -> IO (Either String Lbs.ByteString)
 -- Development sandbox: no principal or role checks, no API transport.
 listCatalogue :: NativeLibFunction
@@ -99,3 +102,19 @@ saveConsumer :: NativeLibFunction
 saveConsumer pool (raw,_) = case A.fromJSON raw of
   A.Error _ -> respond (failure (Failure "invalid_request" "Check consumer identity, status, resource selection and token ceiling."))
   A.Success cmd -> CW.execute pool cmd >>= respond . either failure envelope
+
+
+getConsumption :: NativeLibFunction
+getConsumption pool (raw,_) = case A.fromJSON raw of
+  A.Error _ -> respond (failure (Failure "invalid_request" "Select a supported consumption period."))
+  A.Success q -> UR.getConsumption pool q >>= respond . either failure envelope
+
+getPricingEditor :: NativeLibFunction
+getPricingEditor pool (raw,_) = case A.fromJSON raw of
+  A.Error _ -> respond (failure (Failure "invalid_request" "Invalid capability identity."))
+  A.Success q -> UR.getPricing pool q >>= respond . either failure envelope
+
+savePricing :: NativeLibFunction
+savePricing pool (raw,_) = case A.fromJSON raw of
+  A.Error _ -> respond (failure (Failure "invalid_request" "Check UTC date, currency and nonnegative decimal rates."))
+  A.Success q -> UW.savePricing pool q >>= respond . either failure envelope

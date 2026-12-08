@@ -11,6 +11,8 @@ import qualified Wapp.Apps.AiSrvAdmin.Admin.Types as AD
 import qualified Wapp.Apps.AiSrvAdmin.Resource.Types as RS
 import qualified Wapp.Apps.AiSrvAdmin.Consumer.Types as CS
 
+import qualified Wapp.Apps.AiSrvAdmin.Usage.Types as U
+
 check :: String -> Bool -> IO ()
 check label ok = if ok then putStrLn ("PASS: " ++ label) else fail label
 
@@ -100,3 +102,12 @@ main = do
   let ce = CS.Editor "newGrant" "" "4" "Lab" 2 1 "" "" False [] [CS.GrantChoice "9007199254740993:2" "Lab / Model / Account" True] "0" "0" "0"
   check "consumer typed editor round trip" (A.eitherDecode (A.encode ce) == Right ce)
   check "consumer ordinary commit has null token" (case A.eitherDecode (A.encode (CS.Commit "consumer" "4" "Saved" Nothing)) of Right c -> CS.oneTimeToken c == Nothing; Left _ -> False)
+
+  check "usage period parsing" (A.eitherDecode "{\"period\":\"24h\"}" == Right (U.Request "24h"))
+  check "usage period invalid" (case A.eitherDecode "{\"period\":\"2h\"}" :: Either String U.Request of Left _ -> True; _ -> False)
+  check "pricing target bigint" (A.eitherDecode "{\"id\":\"9007199254740993\"}" == Right (U.PricingTarget 9007199254740993))
+  let price d a = A.object ["id" A..= ("9007199254740993"::String),"effectiveDay" A..= (d::String),"mode" A..= ("token"::String),"currency" A..= ("USD"::String),"inputRate" A..= (a::String),"cachedRate" A..= ("0.000000001"::String),"outputRate" A..= ("4"::String),"sourceNote" A..= ("Fixture"::String)]
+  check "price exact decimal" (A.fromJSON (price "2026-12-08" "2.000000001") == A.Success (U.PriceCommand 9007199254740993 "2026-12-08" "token" "USD" "2.000000001" "0.000000001" "4" "Fixture"))
+  check "price rejects invalid decimals and days" (all (\v -> case A.fromJSON v :: A.Result U.PriceCommand of A.Error _ -> True; _ -> False) [price "2026-02-30" "2",price "2026-12-08" "1e3",price "2026-12-08" "-2",price "2026-12-08" "1.0000000001"])
+  check "unknown token sum roundtrip" (A.eitherDecode (A.encode (U.Metric "0" Nothing)) == Right (U.Metric "0" Nothing))
+  check "large exact token sum roundtrip" (A.eitherDecode (A.encode (U.Metric "1" (Just "9007199254740993"))) == Right (U.Metric "1" (Just "9007199254740993")))
