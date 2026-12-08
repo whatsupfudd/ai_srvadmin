@@ -17,6 +17,9 @@ import qualified Wapp.Apps.AiSrvAdmin.Provision.Read as PR
 import qualified Wapp.Apps.AiSrvAdmin.Admin.Read as ADR
 import qualified Wapp.Apps.AiSrvAdmin.Admin.Write as ADW
 
+import qualified Wapp.Apps.AiSrvAdmin.Resource.Read as RR
+import qualified Wapp.Apps.AiSrvAdmin.Resource.Write as RW
+
 type NativeLibFunction = Pool -> (A.Value, Maybe Text) -> IO (Either String Lbs.ByteString)
 -- Development sandbox: no principal or role checks, no API transport.
 listCatalogue :: NativeLibFunction
@@ -73,3 +76,13 @@ saveAdmin :: NativeLibFunction
 saveAdmin pool (raw,_) = case A.fromJSON raw of
   A.Error _ -> respond (failure (Failure "invalid_request" "Check the resource fields, status, categories and credential input."))
   A.Success cmd -> ADW.execute pool cmd >>= respond . either failure envelope
+
+getResourceEditor :: NativeLibFunction
+getResourceEditor pool (raw,_) = case A.fromJSON raw of
+  A.Error _ -> respond (failure (Failure "invalid_request" "Invalid resource identity."))
+  A.Success target -> RR.getEditor pool target >>= respond . either failure envelope
+
+saveResource :: NativeLibFunction
+saveResource pool (raw,_) = case A.fromJSON raw of
+  A.Error _ -> respond (failure (Failure "invalid_request" "Check identity, status, required fields and JSON constraints."))
+  A.Success cmd -> RW.execute pool cmd >>= respond . either failure envelope

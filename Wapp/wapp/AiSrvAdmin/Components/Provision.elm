@@ -5,6 +5,7 @@ import Html.String.Attributes as A
 import AiSrvAdmin.Components.Ui as Ui
 import AiSrvAdmin.Components.Admin as Admin
 import AiSrvAdmin.Domain.Provision as P
+import AiSrvAdmin.Components.Resource as Resource
 
 childrenIndex : List P.Node -> Dict String (List P.Node)
 childrenIndex nodes = List.foldr (\n acc -> Dict.update n.parentKey (\old -> Just (n :: Maybe.withDefault [] old)) acc) Dict.empty nodes
@@ -33,6 +34,11 @@ nodeView index depth n =
             else if n.nodeKind == "function" then [Admin.openButton "function" (String.dropLeft 2 n.nodeKey) "Configure function"]
             else if String.startsWith "pa:" n.nodeKey then [Admin.openButton "newAccount" (String.dropLeft 3 n.nodeKey) "+ Add account"]
             else if String.startsWith "pf:" n.nodeKey then [Admin.openButton "newFunction" (String.dropLeft 3 n.nodeKey) "+ Add function"]
+            else if n.nodeKey == "models" then [Resource.openButton "newModel" "0" "+ Register model"]
+            else if n.nodeKind == "model" then [Resource.openButton "model" (String.dropLeft 2 n.nodeKey) "Configure model"]
+            else if String.startsWith "pd:" n.nodeKey then [Resource.openButton "newDeployment" (String.dropLeft 3 n.nodeKey) "+ Add deployment"]
+            else if n.nodeKind == "deployment" then [Resource.openButton "deployment" (String.dropLeft 2 n.nodeKey) "Configure deployment",Resource.openButton "newCapability" (String.dropLeft 2 n.nodeKey) "+ Add capability"]
+            else if n.nodeKind == "capability" then [Resource.openButton "capability" n.refId "Configure capability"]
             else []
         ordered = if n.nodeKind == "provider" then
             List.concatMap (\prefix -> List.filter (\child -> String.startsWith prefix child.nodeKey) children) ["pa:","pf:","pd:"]

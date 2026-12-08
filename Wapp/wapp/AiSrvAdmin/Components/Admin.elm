@@ -1,4 +1,4 @@
-module AiSrvAdmin.Components.Admin exposing (placeholder, openButton, editorView, commitView, errorView)
+module AiSrvAdmin.Components.Admin exposing (placeholder, openButton, editorView, commitView, errorView, panel, hidden, field, area, statusField, submit)
 
 import Html.String as H exposing (Html)
 import Html.String.Attributes as A
@@ -12,7 +12,7 @@ panel active children = H.section
       ++ (if active then [A.attribute "data-ais-admin-open" ""] else [])) children
 
 placeholder : Html msg
-placeholder = panel False [H.h2 [] [H.text "Resource configuration"],H.p [A.class "ais-note"] [H.text "Choose Add account, Add function or Configure in the tree. Provider registration and editing remain in the tree."]]
+placeholder = panel False [H.h2 [] [H.text "Resource configuration"],H.p [A.class "ais-note"] [H.text "Choose Add or Configure in the tree to manage accounts, functions, model identities, deployments and capabilities."]]
 
 openButton : String -> String -> String -> Html msg
 openButton kind ident label = H.button

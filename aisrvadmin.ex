@@ -62,3 +62,11 @@ functions:
   action:
     Function:
       DynRoutes: aisAdminSave
+- id: aisResourceEditor
+  action:
+    Function:
+      DynRoutes: aisResourceEditor
+- id: aisResourceSave
+  action:
+    Function:
+      DynRoutes: aisResourceSave

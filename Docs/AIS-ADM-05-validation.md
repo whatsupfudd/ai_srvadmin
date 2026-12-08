@@ -1,0 +1,25 @@
+# AIS-ADM-05 validation and acceptance
+
+## Scope
+The source baseline is the integrated ADM-04 tree `85733e67124797a4254dce64ee1abe1eb4994ce7`. All eight modified files have been matched against their Git blob SHA. Existing ADM-04 code is preserved except explicitly listed edits. No CSS/JS or unrelated UI changes. No schema changes. No new dependencies.
+
+Static checks are not executable validation. This delivery environment does not have GHC, Stack, Elm, psql or EasyWordy installed. The provided Haskell qualification programs, Native and Fuddle modules must be compiled/executed in the team's workspace. No live Wapp or PostgreSQL execution was performed here. The prior ADM-04 success is team-reported, not a claim for ADM-05.
+
+## Executable checks supplied
+- `ci/check_05.hs`: prior and new public route IDs, continuations/Native exports, projection keys, DOM region and existing credential/transport constraints.
+- Native contract test: zero sentinel only for newModel, full Int64 identity preservation, overflow rejection, whitespace validation, empty region, status validity, JSON object required, typed editor round trip.
+- `ci/qualify_05.hs --fixture`: actual embedded SQL against temporary tables. Checks model duplicates and revisions, bigint selector, retired-parent exclusion, shared model across providers, deployment duplicate and association protection, same-provider unused function choices, cap duplicate rejection, wrong-parent edits, constraints update and immutable identities, related counts, disabled model changes eligibility without modifying grant, retired model blocks new cap. Reduced fixture eligibility view assumes credential/account predicates valid. No external provider calls. Fixture is rolled back.
+- `ci/qualify_05.hs --live`: read-only transaction prepares all statements against installed schema and executes the editor projection for all six target variants (ID 1 for existing resources; absent records may produce no rows). No mutation. Verify real UI against actual data as below.
+
+## Manual acceptance (development sandbox)
+1. Compile Native, run Native contract tests, compile Fuddle, install plugin and publish resources. Check old Activity, Overview, provider account/function/credential paths for regressions.
+2. Open model root, create a disabled model. Confirm saved acknowledgement, reopen it and reload. Verify developer/name/revision are immutable. Repeat same identity: conflict, no overwrite. Create different revision.
+3. Create a disabled deployment using the model from a provider branch. Verify model identity and wire model, protocol and region persist, including empty region. Attempt duplicate identity with a different model: reject. Create a second provider's deployment referencing the same model. Confirm model editor count reflects both.
+4. Open deployment and add capability; verify function choices are from that provider only, non-retired and unoccupied. Test no choices, retired parent, invalid constraints (array/malformed/too large), duplicate pair and a forged wrong-provider function ID. Confirm no persistent writes on rejected commands.
+5. Update constraints and status; reopen and inspect. Verify immutable label/parent/function. Confirm associated grant count and eligible count using `ais_resource_description` in actual database. Disable model then reload: downstream eligibility changes but grant, deployment and capability status rows are unchanged. Restore model status and verify eligibility returns if other requirements hold. Verify older request snapshots remain unchanged.
+6. Verify ordinary and structured inference dispatch through a previously qualified test adapter only if appropriate; this workstream does not execute provider calls or qualify arbitrary protocol/constraints. Use synthetic data/credentials in sandbox.
+7. Desktop and mobile: expand provider/model/deployment branches, open editor, confirm branch expansion is retained. Verify long names, narrow form layout, constraints textarea, empty selector and status/count display. On reload, tree expansion resets intentionally. Verify delayed editor response after navigating away, rapid selection and same-region response ordering with the installed WebSocket runtime.
+8. Confirm `aisrvadmin.ex` includes exactly two additional dynamic actions, private YAML has corresponding function entries and remains untracked. Do not commit secrets. The Haskell installer does not access private configuration.
+
+## Decisions and blockers
+Explicit reload remains necessary after saves; no automatic tree patching or optimistic locking. Writes are atomic single statements with statement-snapshot parent checks; no cross-operation transaction covering concurrent parent status changes. Changes to constraints affect future invocations; no adapter semantic validation. Existing oversized JSON constraints require reducing them before status change. A retired identity can be re-enabled, but duplicate registration does not recreate it. No credential values returned by new operations. Security/performance work remains deferred by CTO.

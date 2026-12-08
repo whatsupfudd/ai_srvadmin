@@ -8,6 +8,8 @@ import qualified Wapp.Apps.AiSrvAdmin.Activity.Types as AT
 import qualified Wapp.Apps.AiSrvAdmin.Provision.Types as PT
 import qualified Wapp.Apps.AiSrvAdmin.Admin.Types as AD
 
+import qualified Wapp.Apps.AiSrvAdmin.Resource.Types as RS
+
 check :: String -> Bool -> IO ()
 check label ok = if ok then putStrLn ("PASS: " ++ label) else fail label
 
@@ -71,3 +73,15 @@ main = do
   check "admin disable does not require secret" (case A.eitherDecode "{\"operation\":\"disableCredentials\",\"providerId\":\"1\",\"entityId\":\"2\"}" of Right (AD.ChangeCredential 1 2 "disableCredentials" "" "") -> True; _ -> False)
   let editor = AD.Editor "account" "2" "1" "Lab" 1 "Test" 2 1 "" "" "" "[]" [AD.CredentialMeta "old key" 2 "2026-12-08 10:00:00" True]
   check "admin editor metadata round trip" (A.eitherDecode (A.encode editor) == Right editor)
+
+  check "resource new model target" (A.eitherDecode "{\"kind\":\"newModel\",\"id\":\"0\"}" == Right (RS.Target "newModel" 0))
+  check "resource bigint identity" (A.eitherDecode "{\"kind\":\"deployment\",\"id\":\"9007199254740993\"}" == Right (RS.Target "deployment" 9007199254740993))
+  check "resource overflow identity" (case A.eitherDecode "{\"kind\":\"capability\",\"id\":\"9223372036854775808\"}" :: Either String RS.Target of Left _ -> True; _ -> False)
+  check "resource invalid zero identity" (case A.eitherDecode "{\"kind\":\"model\",\"id\":\"0\"}" :: Either String RS.Target of Left _ -> True; _ -> False)
+  check "resource model create" (A.eitherDecode "{\"operation\":\"createModel\",\"developer\":\" Lab \",\"modelName\":\"Model\",\"revision\":\"r1\",\"status\":2}" == Right (RS.CreateModel "Lab" "Model" "r1" 2))
+  check "resource empty region" (A.eitherDecode "{\"operation\":\"createDeployment\",\"parentId\":\"1\",\"choiceId\":\"9007199254740993\",\"wireModel\":\"lab-r1\",\"protocol\":\"lab.fixture\",\"region\":\"\",\"status\":2}" == Right (RS.CreateDeployment 1 9007199254740993 "lab-r1" "lab.fixture" "" 2))
+  check "resource invalid status" (case A.eitherDecode "{\"operation\":\"setModelStatus\",\"entityId\":\"1\",\"status\":0}" :: Either String RS.Command of Left _ -> True; _ -> False)
+  check "resource constraints object" (A.eitherDecode "{\"operation\":\"updateCapability\",\"parentId\":\"2\",\"entityId\":\"3\",\"constraints\":\"{\\\"limit\\\":100}\",\"status\":1}" == Right (RS.UpdateCapability 2 3 "{\"limit\":100}" 1))
+  check "resource constraint array rejected" (case A.eitherDecode "{\"operation\":\"updateCapability\",\"parentId\":\"2\",\"entityId\":\"3\",\"constraints\":\"[]\",\"status\":1}" :: Either String RS.Command of Left _ -> True; _ -> False)
+  let re = RS.Editor "newDeployment" "" "1" "Lab" 2 "" "" "" "" "" "" "" "{}" "" [RS.Choice "9007199254740993" "Lab / model / r1" 1] "0" "0" "0" "0"
+  check "resource typed editor round trip" (A.eitherDecode (A.encode re) == Right re)
