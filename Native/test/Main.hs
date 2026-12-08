@@ -9,6 +9,7 @@ import qualified Wapp.Apps.AiSrvAdmin.Provision.Types as PT
 import qualified Wapp.Apps.AiSrvAdmin.Admin.Types as AD
 
 import qualified Wapp.Apps.AiSrvAdmin.Resource.Types as RS
+import qualified Wapp.Apps.AiSrvAdmin.Consumer.Types as CS
 
 check :: String -> Bool -> IO ()
 check label ok = if ok then putStrLn ("PASS: " ++ label) else fail label
@@ -85,3 +86,17 @@ main = do
   check "resource constraint array rejected" (case A.eitherDecode "{\"operation\":\"updateCapability\",\"parentId\":\"2\",\"entityId\":\"3\",\"constraints\":\"[]\",\"status\":1}" :: Either String RS.Command of Left _ -> True; _ -> False)
   let re = RS.Editor "newDeployment" "" "1" "Lab" 2 "" "" "" "" "" "" "" "{}" "" [RS.Choice "9007199254740993" "Lab / model / r1" 1] "0" "0" "0" "0"
   check "resource typed editor round trip" (A.eitherDecode (A.encode re) == Right re)
+
+  check "consumer new target" (A.eitherDecode "{\"kind\":\"newConsumer\",\"id\":\"0\"}" == Right (CS.Target "newConsumer" 0))
+  check "consumer grant bigint target" (A.eitherDecode "{\"kind\":\"grant\",\"id\":\"9007199254740993\"}" == Right (CS.Target "grant" 9007199254740993))
+  check "consumer int4 overflow" (case A.eitherDecode "{\"kind\":\"consumer\",\"id\":\"2147483648\"}" :: Either String CS.Target of Left _ -> True; _ -> False)
+  check "consumer trimmed registration" (A.eitherDecode "{\"operation\":\"createConsumer\",\"name\":\" Lab \",\"status\":2}" == Right (CS.CreateConsumer "Lab" 2))
+  check "consumer token rotation" (A.eitherDecode "{\"operation\":\"rotateToken\",\"consumerId\":\"4\"}" == Right (CS.ChangeToken 4 "rotateToken"))
+  check "grant pair bigint and null ceiling" (A.eitherDecode "{\"operation\":\"createGrant\",\"consumerId\":\"4\",\"choiceId\":\"9007199254740993:2\",\"status\":2,\"outputLimit\":\"\"}" == Right (CS.CreateGrant 4 9007199254740993 2 2 Nothing))
+  check "grant explicit ceiling" (A.eitherDecode "{\"operation\":\"updateGrant\",\"consumerId\":\"4\",\"entityId\":\"9007199254740993\",\"status\":1,\"outputLimit\":\"2048\"}" == Right (CS.UpdateGrant 4 9007199254740993 1 (Just 2048)))
+  check "grant zero ceiling rejected" (case A.eitherDecode "{\"operation\":\"updateGrant\",\"consumerId\":\"4\",\"entityId\":\"1\",\"status\":1,\"outputLimit\":\"0\"}" :: Either String CS.Command of Left _ -> True; _ -> False)
+  check "grant bad pair rejected" (case A.eitherDecode "{\"operation\":\"createGrant\",\"consumerId\":\"4\",\"choiceId\":\"1:2:3\",\"status\":1,\"outputLimit\":\"\"}" :: Either String CS.Command of Left _ -> True; _ -> False)
+  check "grant overflow ceiling rejected" (case A.eitherDecode "{\"operation\":\"updateGrant\",\"consumerId\":\"4\",\"entityId\":\"1\",\"status\":1,\"outputLimit\":\"2147483648\"}" :: Either String CS.Command of Left _ -> True; _ -> False)
+  let ce = CS.Editor "newGrant" "" "4" "Lab" 2 1 "" "" False [] [CS.GrantChoice "9007199254740993:2" "Lab / Model / Account" True] "0" "0" "0"
+  check "consumer typed editor round trip" (A.eitherDecode (A.encode ce) == Right ce)
+  check "consumer ordinary commit has null token" (case A.eitherDecode (A.encode (CS.Commit "consumer" "4" "Saved" Nothing)) of Right c -> CS.oneTimeToken c == Nothing; Left _ -> False)

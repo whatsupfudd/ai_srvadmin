@@ -12,7 +12,7 @@ panel active children = H.section
       ++ (if active then [A.attribute "data-ais-admin-open" ""] else [])) children
 
 placeholder : Html msg
-placeholder = panel False [H.h2 [] [H.text "Resource configuration"],H.p [A.class "ais-note"] [H.text "Choose Add or Configure in the tree to manage accounts, functions, model identities, deployments and capabilities."]]
+placeholder = panel False [H.h2 [] [H.text "Resource configuration"],H.p [A.class "ais-note"] [H.text "Choose Add or Configure in the tree to manage accounts, functions, models, deployments, capabilities, consumers and grants."]]
 
 openButton : String -> String -> String -> Html msg
 openButton kind ident label = H.button

@@ -20,6 +20,9 @@ import qualified Wapp.Apps.AiSrvAdmin.Admin.Write as ADW
 import qualified Wapp.Apps.AiSrvAdmin.Resource.Read as RR
 import qualified Wapp.Apps.AiSrvAdmin.Resource.Write as RW
 
+import qualified Wapp.Apps.AiSrvAdmin.Consumer.Read as CR
+import qualified Wapp.Apps.AiSrvAdmin.Consumer.Write as CW
+
 type NativeLibFunction = Pool -> (A.Value, Maybe Text) -> IO (Either String Lbs.ByteString)
 -- Development sandbox: no principal or role checks, no API transport.
 listCatalogue :: NativeLibFunction
@@ -86,3 +89,13 @@ saveResource :: NativeLibFunction
 saveResource pool (raw,_) = case A.fromJSON raw of
   A.Error _ -> respond (failure (Failure "invalid_request" "Check identity, status, required fields and JSON constraints."))
   A.Success cmd -> RW.execute pool cmd >>= respond . either failure envelope
+
+getConsumerEditor :: NativeLibFunction
+getConsumerEditor pool (raw,_) = case A.fromJSON raw of
+  A.Error _ -> respond (failure (Failure "invalid_request" "Invalid consumer editor identity."))
+  A.Success target -> CR.getEditor pool target >>= respond . either failure envelope
+
+saveConsumer :: NativeLibFunction
+saveConsumer pool (raw,_) = case A.fromJSON raw of
+  A.Error _ -> respond (failure (Failure "invalid_request" "Check consumer identity, status, resource selection and token ceiling."))
+  A.Success cmd -> CW.execute pool cmd >>= respond . either failure envelope

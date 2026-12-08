@@ -1,0 +1,17 @@
+# AIS-ADM-06 validation
+
+## Static delivery checks
+
+The package contains eight verified baseline paths (including public config) and new modules. The corrected Resource.Statements is not overwritten. Source checks compare baseline Git blob hashes with latest inspected tree, validate patch application, route names/Native export correspondence, field names in SQL/Haskell/Elm, command names and SQL spacing. No execution of Haskell/Elm/Hasql-TH/PostgreSQL in delivery environment. Run the utilities on the target workspace.
+
+## Qualification
+
+`runghc ci/check_06.hs` includes prior workstream static checks; updated SQL formatting check no longer assumes `do nothing returning` on a single line. `qualify_06.hs --fixture` extracts all six statements and removes only Hasql's `::int4?` nullable parameter marker for psql. Prepared statements execute against temporary tables with a reduced view reproducing all existing eligibility predicates; original provider adapter and login runtime not invoked. Tests duplicate identity, token format/digest (no persistent plaintext), repeated issue refusal, old auth metadata not returned with secret, scoped grant selector, cross-provider/OAuth/retired exclusion, staged parents, bigint IDs, duplicate not overwritten, null ceilings, parent-scoped update, eligibility after rotation and suspension, legacy revocation, session cancellation, re-enable without credential revival, explicit revoke and retirement. Fixture transaction rolls back. Live mode prepares all statements and executes only editor reads in read-only transaction; no token issuance or mutations. Existing native tests extended with parser/roundtrip tests, no new deps.
+
+## Manual acceptance (sandbox, synthetic credentials)
+
+- Compile Haskell and Fuddle. Check public/private function registrations and existing routes. No migrations.
+- Register disabled consumer, attempt duplicate, reopen. Issue token, confirm only one method-2 active record and exact SHA256 hash (do not print secrets). Reopen and confirm token unavailable. Enable; verify test login using AI Server's actual session API. Test lost acknowledgement recovery via rotate, not implicit retry.
+- Create two grants to different provider accounts; one with null limit, one positive. Reject zero, negative, overflow and cross-provider forged request. Stage disabled parents; confirm not eligible. Enable dependencies and check the authoritative view. Duplicate retired or disabled grant must be edited, not inserted again. Change ceiling/status and confirm original references intact.
+- Rotate token with old sessions and mixed legacy/method-2 active credentials. Confirm old token fails, new token works (if account enabled), preexisting sessions denied on subsequent server request. Explicitly cancel sessions with token still valid; new login succeeds. Suspend or retire; confirm authentication records disabled, existing recorded sessions cancelled, grants/history unchanged. Reenable then issue fresh token; validate eligibility. Concurrent login/rotation is not guaranteed atomic across the existing AI Server login flow; record any race for the management-API phase.
+- Check expanded branches remain during editor swaps. Reload shows new records; tree expansion resets. On mobile confirm editor scroll/focus and long selector/textarea fit. Verify Overview and Activity still function. Use only test keys; shared WebSocket and DB logging not yet qualified for real tokens.

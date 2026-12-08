@@ -6,6 +6,7 @@ import AiSrvAdmin.Components.Ui as Ui
 import AiSrvAdmin.Components.Admin as Admin
 import AiSrvAdmin.Domain.Provision as P
 import AiSrvAdmin.Components.Resource as Resource
+import AiSrvAdmin.Components.Consumer as Consumer
 
 childrenIndex : List P.Node -> Dict String (List P.Node)
 childrenIndex nodes = List.foldr (\n acc -> Dict.update n.parentKey (\old -> Just (n :: Maybe.withDefault [] old)) acc) Dict.empty nodes
@@ -39,6 +40,9 @@ nodeView index depth n =
             else if String.startsWith "pd:" n.nodeKey then [Resource.openButton "newDeployment" (String.dropLeft 3 n.nodeKey) "+ Add deployment"]
             else if n.nodeKind == "deployment" then [Resource.openButton "deployment" (String.dropLeft 2 n.nodeKey) "Configure deployment",Resource.openButton "newCapability" (String.dropLeft 2 n.nodeKey) "+ Add capability"]
             else if n.nodeKind == "capability" then [Resource.openButton "capability" n.refId "Configure capability"]
+            else if n.nodeKey == "consumers" then [Consumer.openButton "newConsumer" "0" "+ Register consumer"]
+            else if n.nodeKind == "consumer" then [Consumer.openButton "consumer" (String.dropLeft 2 n.nodeKey) "Configure consumer & authentication",Consumer.openButton "newGrant" (String.dropLeft 2 n.nodeKey) "+ Add resource grant"]
+            else if n.nodeKind == "grant" then [Consumer.openButton "grant" (String.dropLeft 2 n.nodeKey) "Configure resource grant"]
             else []
         ordered = if n.nodeKind == "provider" then
             List.concatMap (\prefix -> List.filter (\child -> String.startsWith prefix child.nodeKey) children) ["pa:","pf:","pd:"]

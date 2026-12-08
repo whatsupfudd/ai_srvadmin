@@ -70,3 +70,11 @@ functions:
   action:
     Function:
       DynRoutes: aisResourceSave
+- id: aisConsumerEditor
+  action:
+    Function:
+      DynRoutes: aisConsumerEditor
+- id: aisConsumerSave
+  action:
+    Function:
+      DynRoutes: aisConsumerSave

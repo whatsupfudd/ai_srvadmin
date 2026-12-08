@@ -10,6 +10,8 @@ import AiSrvAdmin.Components.Admin as Editor
 import AiSrvAdmin.Components.Ui as Common
 import AiSrvAdmin.Domain.Resource as Resource
 import AiSrvAdmin.Components.Resource as ResourceUi
+import AiSrvAdmin.Domain.Consumer as Consumer
+import AiSrvAdmin.Components.Consumer as ConsumerUi
 
 open : R.DynInvokeFct msg
 open _ _ = R.ExecNative {package="aisrvadmin.app",action="getProvisionTree",rcpt="loaded",params=E.object []}
@@ -71,5 +73,30 @@ resourceSaved _ raw = R.Forward
         Ok (Reply.Rejected code message) -> Editor.errorView code message
         Err _ -> Editor.errorView "invalid_result" "Commit acknowledgement unavailable. Reload before retrying."]
 
+consumerEdit : R.DynInvokeFct msg
+consumerEdit _ raw = case D.decodeValue (R.hxParamsP Admin.targetDecoder) raw of
+    Ok target -> R.ExecNative {package="aisrvadmin.app",action="getConsumerEditor",rcpt="loaded",params=Admin.encodeTarget target}
+    Err _ -> R.Forward [Editor.errorView "invalid_request" "Invalid resource identity."]
+
+consumerEdited : R.CompContinuation msg
+consumerEdited _ raw = R.Forward
+    [case D.decodeValue (D.oneOf [R.resultParser (Reply.replyDecoder Consumer.editorDecoder),D.map (Reply.Rejected "host_error") (D.field "msg" D.string)]) raw of
+        Ok (Reply.Accepted result) -> ConsumerUi.editorView result
+        Ok (Reply.Rejected code message) -> Editor.errorView code message
+        Err _ -> Editor.errorView "invalid_result" "Unexpected consumer editor result."]
+
+consumerSave : R.DynInvokeFct msg
+consumerSave _ raw = case D.decodeValue (R.formParamsP Consumer.commandDecoder) raw of
+    Ok command -> R.ExecNative {package="aisrvadmin.app",action="saveConsumer",rcpt="loaded",params=command}
+    Err _ -> R.Forward [Editor.errorView "invalid_request" "Check the consumer configuration fields."]
+
+consumerSaved : R.CompContinuation msg
+consumerSaved _ raw = R.Forward
+    [case D.decodeValue (D.oneOf [R.resultParser (Reply.replyDecoder Consumer.commitDecoder),D.map (Reply.Rejected "host_error") (D.field "msg" D.string)]) raw of
+        Ok (Reply.Accepted result) -> ConsumerUi.commitView result
+        Ok (Reply.Rejected "host_error" _) -> Editor.errorView "host_error" "Commit acknowledgement unavailable. Reload before retrying."
+        Ok (Reply.Rejected code message) -> Editor.errorView code message
+        Err _ -> Editor.errorView "invalid_result" "Commit acknowledgement unavailable. Reload before retrying."]
+
 registrations : List (String, R.DynInvokeFct msg, List (String, R.CompContinuation msg))
-registrations = [("aisProvision",open,[("loaded",loaded)]),("aisAdminEditor",edit,[("loaded",edited)]),("aisAdminSave",save,[("loaded",saved)]),("aisResourceEditor",resourceEdit,[("loaded",resourceEdited)]),("aisResourceSave",resourceSave,[("loaded",resourceSaved)])]
+registrations = [("aisProvision",open,[("loaded",loaded)]),("aisAdminEditor",edit,[("loaded",edited)]),("aisAdminSave",save,[("loaded",saved)]),("aisResourceEditor",resourceEdit,[("loaded",resourceEdited)]),("aisResourceSave",resourceSave,[("loaded",resourceSaved)]),("aisConsumerEditor",consumerEdit,[("loaded",consumerEdited)]),("aisConsumerSave",consumerSave,[("loaded",consumerSaved)])]
