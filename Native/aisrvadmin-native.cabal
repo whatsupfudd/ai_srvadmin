@@ -5,7 +5,7 @@ cabal-version: 1.12
 -- see: https://github.com/sol/hpack
 
 name:           aisrvadmin-native
-version:        0.7.0.0
+version:        0.8.0.0
 build-type:     Simple
 
 library
@@ -40,6 +40,10 @@ library
       Wapp.Apps.AiSrvAdmin.Usage.Statements
       Wapp.Apps.AiSrvAdmin.Usage.Read
       Wapp.Apps.AiSrvAdmin.Usage.Write
+      Wapp.Apps.AiSrvAdmin.Finance.Types
+      Wapp.Apps.AiSrvAdmin.Finance.Statements
+      Wapp.Apps.AiSrvAdmin.Finance.Read
+      Wapp.Apps.AiSrvAdmin.Finance.Write
   other-modules:
       Paths_aisrvadmin_native
   hs-source-dirs:

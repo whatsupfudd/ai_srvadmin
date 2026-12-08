@@ -94,3 +94,27 @@ functions:
   action:
     Function:
       DynRoutes: aisPricingSave
+- id: aisFinance
+  action:
+    Function:
+      DynRoutes: aisFinance
+- id: aisRefreshFinance
+  action:
+    Function:
+      DynRoutes: aisRefreshFinance
+- id: aisCostBasis
+  action:
+    Function:
+      DynRoutes: aisCostBasis
+- id: aisCostLookup
+  action:
+    Function:
+      DynRoutes: aisCostLookup
+- id: aisBudgetSave
+  action:
+    Function:
+      DynRoutes: aisBudgetSave
+- id: aisSimulateCost
+  action:
+    Function:
+      DynRoutes: aisSimulateCost

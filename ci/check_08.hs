@@ -1,0 +1,58 @@
+-- Run from repository root; no Python, Git, database or external packages.
+module Main where
+import Control.Monad (forM_,unless)
+import Data.Char (isSpace)
+import Data.List (isInfixOf,isPrefixOf,nub,sort)
+import System.Exit (die)
+assert :: String -> Bool -> IO ()
+assert label ok = unless ok (die ("FAIL: "++label))
+contains :: String -> String -> Bool
+contains a b = filter (not . isSpace) a `isInfixOf` filter (not . isSpace) b
+main :: IO ()
+main = do
+  let elm="Wapp/wapp/AiSrvAdmin/"; hs="Native/src/Wapp/Apps/AiSrvAdmin/"
+      routes=["aisBrowse","aisSaveProvider","aisPlanned","aisOverview","aisRefreshOverview","aisProvision","aisActivity","aisActivityFilter","aisActivityPage","aisRequestDetail","aisAdminEditor","aisAdminSave","aisResourceEditor","aisResourceSave","aisConsumerEditor","aisConsumerSave","aisConsumption","aisRefreshConsumption","aisPricingEditor","aisPricingSave","aisFinance","aisRefreshFinance","aisCostBasis","aisCostLookup","aisBudgetSave","aisSimulateCost"]
+      exports=["listCatalogue","saveProvider","getOverview","listActivity","getRequestDetail","getProvisionTree","getAdminEditor","saveAdmin","getResourceEditor","saveResource","getConsumerEditor","saveConsumer","getConsumption","getPricingEditor","savePricing","getFinance","getCostBasis","saveBudget","simulateCost"]
+  config <- readFile "aisrvadmin.ex"
+  actions <- concat <$> mapM (readFile . (elm++) . ("Actions/"++) . (++".elm")) ["Catalogue","Overview","Activity","Provision","Usage","Finance"]
+  components <- concat <$> mapM (readFile . (elm++) . ("Components/"++) . (++".elm")) ["Ui","Overview","Activity","Provision","Admin","Resource","Consumer","Usage","Finance"]
+  home <- readFile (elm++"Pages/Home.elm")
+  native <- readFile (hs++"ModulesDef.hs")
+  ops <- readFile (hs++"Ops.hs")
+  dyn <- readFile "Wapp/wapp/DynRoutes.elm"
+  let ids=[drop 6 l | l<-lines config,"- id: " `isPrefixOf` l]
+  assert "route set" (sort ids==sort ("home":routes) && length ids==length(nub ids))
+  forM_ routes $ \r -> do
+    assert ("route registration "++r) (contains ("(\""++r++"\",") actions)
+    assert ("route invocation "++r) (r=="aisPlanned" || contains ("\""++r++"\"") (components++home))
+    assert ("route definition "++r) (contains ("DynRoutes: "++r) config)
+  forM_ exports $ \r -> do
+    assert ("Native export "++r) (contains ("(\""++r++"\","++r++")") native)
+    assert ("Native invocation "++r) (contains ("action = \""++r++"\"") actions)
+    assert ("Native operation "++r) (contains (r++" :: NativeLibFunction") ops)
+  assert "usage routing" (contains "++ U.registrations" dyn)
+  assert "nested refresh and pricing target" (all (`isInfixOf` components) ["A.id \"ais-consumption-content\"","invokeWithSwap \"#ais-consumption-content\"","invokeWithSwap \"#ais-provision-editor\" \"aisPricingSave\""])
+  sql <- readFile (hs++"Usage/Statements.hs")
+  types <- readFile (hs++"Usage/Types.hs")
+  domain <- readFile (elm++"Domain/Usage.elm")
+  forM_ ["period","windowStart","asOf","legacyTimeZone","invocationRequests","structuredRequests","usageRows","inputTokens","cachedTokens","outputTokens","responseMs","structuredMs","assetCount","assetBytes","assetLinks","unpricedRequests","costs","providers","known","total","costCurrency","pricedRequests","estimatedCost","providerName","basis","invRequests","scRequests","providerInput","providerOutput","capabilityId","contextLabel","todayUtc","versions","effectiveDay","mode","currency","inputRate","cachedRate","outputRate","sourceNote"] $ \k -> do
+    assert ("SQL field "++k) (("'"++k++"'") `isInfixOf` sql)
+    assert ("Native field "++k) (contains (k++" ::") types)
+    assert ("Elm field "++k) (("\""++k++"\"") `isInfixOf` domain)
+  assert "correct insert/conflict layout" ("insert into ais_admin_token_rate\n    (" `isInfixOf` sql && "on conflict (capability_fk,effective_day) do nothing" `isInfixOf` sql)
+  assert "exact token estimate and snapshot matching" (all (`isInfixOf` sql) ["*0.000001","resource_snapshot->>'deploymentId'","resource_snapshot->>'functionId'","resource_snapshot->>'providerId'","select distinct asset_uid,size"])
+  finance <- readFile (hs++"Finance/Statements.hs")
+  ft <- readFile (hs++"Finance/Types.hs")
+  fd <- readFile (elm++"Domain/Finance.elm")
+  migration <- readFile "Support/008_ais_admin_finance.sql"
+  assert "finance routing" (contains "++ U.registrations ++ F.registrations" dyn)
+  forM_ ["ais-finance-content","ais-finance-basis","ais-finance-budget-feedback","ais-finance-simulation"] $ \r -> do
+    assert ("region "++r) (contains ("A.id \""++r++"\"") components)
+    assert ("target "++r) (contains ("invokeWithSwap \"#"++r++"\"") components)
+  forM_ ["period","dimension","budgetMonth","windowStart","asOf","legacyTimeZone","invocations","structured","unpriced","costs","allocations","trend","budgets","consumers","samples","leaders","sharePercent","currency","priced","amount","groupId","label","basis","inputKnown","inputTotal","outputKnown","outputTotal","elapsedKnown","elapsedMeanMs","bucketStart","budgetId","scopeId","scopeLabel","ceiling","warningPercent","status","note","used","usedPercent","budgetState","sameCurrency","otherCurrency","id","name","entryKey","requestId","consumer","provider","providerBasis","model","deployment","capability","submitted","input","cached","output","rateDay","rateMode","inputRate","cachedRate","outputRate","source","reason"] $ \k -> do
+    assert ("Finance SQL field "++k) (("'"++k++"'") `isInfixOf` finance)
+    assert ("Finance Native field "++k) (contains (k++" ::") ft)
+    assert ("Finance Elm field "++k) (("\""++k++"\"") `isInfixOf` fd)
+  assert "budget insert/conflict spacing" ("insert into ais_admin_monthly_budget\n    (" `isInfixOf` finance && "on conflict (month_start,scope_key,currency) do update" `isInfixOf` finance)
+  assert "cost observation formula and historical identities" (all (`isInfixOf` migration) ["*0.000001","resource_snapshot->>'deploymentId'","resource_snapshot->>'functionId'","resource_snapshot->>'providerId'","CREATE VIEW ais_admin_cost_observation"])
+  putStrLn "PASS: ADM08 static routes, exports, fields and SQL conventions"

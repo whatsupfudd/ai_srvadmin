@@ -12,6 +12,7 @@ import qualified Wapp.Apps.AiSrvAdmin.Resource.Types as RS
 import qualified Wapp.Apps.AiSrvAdmin.Consumer.Types as CS
 
 import qualified Wapp.Apps.AiSrvAdmin.Usage.Types as U
+import qualified Wapp.Apps.AiSrvAdmin.Finance.Types as F
 
 check :: String -> Bool -> IO ()
 check label ok = if ok then putStrLn ("PASS: " ++ label) else fail label
@@ -111,3 +112,27 @@ main = do
   check "price rejects invalid decimals and days" (all (\v -> case A.fromJSON v :: A.Result U.PriceCommand of A.Error _ -> True; _ -> False) [price "2026-02-30" "2",price "2026-12-08" "1e3",price "2026-12-08" "-2",price "2026-12-08" "1.0000000001"])
   check "unknown token sum roundtrip" (A.eitherDecode (A.encode (U.Metric "0" Nothing)) == Right (U.Metric "0" Nothing))
   check "large exact token sum roundtrip" (A.eitherDecode (A.encode (U.Metric "1" (Just "9007199254740993"))) == Right (U.Metric "1" (Just "9007199254740993")))
+
+  check "finance request valid" (A.eitherDecode "{\"period\":\"7d\",\"dimension\":\"model\",\"budgetMonth\":\"2026-12-01\"}" == Right (F.Request (U.Request "7d") "model" "2026-12-01"))
+  check "finance invalid month" (case A.eitherDecode "{\"period\":\"24h\",\"dimension\":\"consumer\",\"budgetMonth\":\"2026-12-02\"}" :: Either String F.Request of Left _ -> True; _ -> False)
+  check "finance invalid grouping" (case A.eitherDecode "{\"period\":\"24h\",\"dimension\":\"arbitrary\",\"budgetMonth\":\"\"}" :: Either String F.Request of Left _ -> True; _ -> False)
+  check "basis key valid" (A.eitherDecode "{\"entryKey\":\"i:42\"}" == Right (F.BasisTarget "i:42"))
+  check "basis structured refused" (case A.eitherDecode "{\"entryKey\":\"s:42\"}" :: Either String F.BasisTarget of Left _ -> True; _ -> False)
+  check "budget positive exact amount" (A.eitherDecode "{\"month\":\"2026-12-01\",\"scopeId\":\"0\",\"currency\":\"USD\",\"amount\":\"0.000000001\",\"warningPercent\":80,\"status\":1,\"note\":\"fixture\"}" == Right (F.BudgetCommand "2026-12-01" 0 "USD" "0.000000001" 80 1 "fixture"))
+  check "budget zero rejected" (case A.eitherDecode "{\"month\":\"2026-12-01\",\"scopeId\":\"1\",\"currency\":\"USD\",\"amount\":\"0\",\"warningPercent\":80,\"status\":1,\"note\":\"fixture\"}" :: Either String F.BudgetCommand of Left _ -> True; _ -> False)
+  check "fixed-point exact comparison" (F.simulate (F.Scenario "USD" 1000 200 500 (F.Rates 2000000000 500000000 4000000000) (F.Rates 1000000000 250000000 2000000000)) == F.Simulation "USD" "0.003700000000000" "0.001850000000000" "-0.001850000000000")
+  check "fixed-point large token count" (F.simulate (F.Scenario "EUR" 9007199254740993 0 0 (F.Rates 1000000000 1000000000 0) (F.Rates 0 0 0)) == F.Simulation "EUR" "9007199254.740993000000000" "0.000000000000000" "-9007199254.740993000000000")
+  check "simulation invalid cached subset" (case A.eitherDecode "{\"currency\":\"USD\",\"input\":\"1\",\"cached\":\"2\",\"output\":\"0\",\"baseInput\":\"1\",\"baseCached\":\"1\",\"baseOutput\":\"1\",\"altInput\":\"1\",\"altCached\":\"1\",\"altOutput\":\"1\"}" :: Either String F.Scenario of Left _ -> True; _ -> False)
+  let b08 = F.Budget "1" "0" "All consumers" "USD" "1.000000000" 80 1 "Fixture" Nothing Nothing "no_data" "0" "0" "0" "0" "0"
+  check "unknown budget amount roundtrip" (A.eitherDecode (A.encode b08) == Right b08)
+  let fin08 = F.Finance "24h" "consumer" "2026-12-01" "2026-12-07T12:00:00Z" "2026-12-08T12:00:00Z" "UTC"
+        "1" "1" "0" [F.Cost "USD" "1" "0.0037"]
+        [F.Allocation "1" "Fixture" "account_identity" "1" "1" "0" "1" (Just "1000") "1" (Just "500") "1" (Just "2000") [F.Cost "USD" "1" "0.0037"]]
+        [F.Trend "2026-12-08T10:00:00Z" "1" "1" "0" [F.Cost "USD" "1" "0.0037"]]
+        [b08] [F.Consumer "1" "Fixture" 1] [F.Sample "i:1" "fixture-uuid" "Fixture" "USD" "0.0037"]
+        [F.Leader "1" "Fixture" "account_identity" "USD" "1" "0.0037" (Just "100.00")]
+  check "finance typed projection roundtrip" (A.eitherDecode (A.encode fin08) == Right fin08)
+  let basis08 = F.Basis "i:1" "fixture-uuid" "Fixture" "Fixture provider" "snapshot" "Model" "Deployment" "generate"
+        "2026-12-08T10:00:00Z" "2026-12-08T12:00:00Z" (Just "1000") Nothing (Just "500")
+        (Just "2026-12-01") (Just "token") (Just "USD") (Just "2") (Just "0.5") (Just "4") (Just "Fixture tariff") Nothing "missing_cache"
+  check "basis projection preserves missing measurement and amount" (A.eitherDecode (A.encode basis08) == Right basis08)

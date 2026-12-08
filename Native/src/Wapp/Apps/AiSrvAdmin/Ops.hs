@@ -26,6 +26,10 @@ import qualified Wapp.Apps.AiSrvAdmin.Consumer.Write as CW
 import qualified Wapp.Apps.AiSrvAdmin.Usage.Read as UR
 import qualified Wapp.Apps.AiSrvAdmin.Usage.Write as UW
 
+import qualified Wapp.Apps.AiSrvAdmin.Finance.Read as FR
+import qualified Wapp.Apps.AiSrvAdmin.Finance.Write as FW
+import qualified Wapp.Apps.AiSrvAdmin.Finance.Types as FT
+
 type NativeLibFunction = Pool -> (A.Value, Maybe Text) -> IO (Either String Lbs.ByteString)
 -- Development sandbox: no principal or role checks, no API transport.
 listCatalogue :: NativeLibFunction
@@ -118,3 +122,23 @@ savePricing :: NativeLibFunction
 savePricing pool (raw,_) = case A.fromJSON raw of
   A.Error _ -> respond (failure (Failure "invalid_request" "Check UTC date, currency and nonnegative decimal rates."))
   A.Success q -> UW.savePricing pool q >>= respond . either failure envelope
+
+getFinance :: NativeLibFunction
+getFinance pool (raw,_) = case A.fromJSON raw of
+  A.Error _ -> respond (failure (Failure "invalid_request" "Check period, allocation dimension and budget month."))
+  A.Success q -> FR.getFinance pool q >>= respond . either failure envelope
+
+getCostBasis :: NativeLibFunction
+getCostBasis pool (raw,_) = case A.fromJSON raw of
+  A.Error _ -> respond (failure (Failure "invalid_request" "Enter an invocation UUID or i:identifier."))
+  A.Success q -> FR.getBasis pool q >>= respond . either failure envelope
+
+saveBudget :: NativeLibFunction
+saveBudget pool (raw,_) = case A.fromJSON raw of
+  A.Error _ -> respond (failure (Failure "invalid_request" "Check month, scope, currency, amount and warning threshold."))
+  A.Success q -> FW.saveBudget pool q >>= respond . either failure envelope
+
+simulateCost :: NativeLibFunction
+simulateCost _ (raw,_) = case A.fromJSON raw of
+  A.Error _ -> respond (failure (Failure "invalid_request" "Check token counts, currency and both rate schedules."))
+  A.Success q -> respond (envelope (FT.simulate q))
