@@ -1,5 +1,5 @@
 name: aisrvadmin-native
-version: 0.1.0.0
+version: 0.2.0.0
 dependencies:
 - base >= 4.17 && < 5
 - aeson >= 2
@@ -20,6 +20,9 @@ library:
   - Wapp.Apps.AiSrvAdmin.Read
   - Wapp.Apps.AiSrvAdmin.Write
   - Wapp.Apps.AiSrvAdmin.Ops
+  - Wapp.Apps.AiSrvAdmin.Overview.Types
+  - Wapp.Apps.AiSrvAdmin.Overview.Statements
+  - Wapp.Apps.AiSrvAdmin.Overview.Read
 tests:
   contracts:
     main: Main.hs

@@ -1,0 +1,58 @@
+cabal-version: 1.12
+
+-- This file has been generated from package.yaml by hpack version 0.39.6.
+--
+-- see: https://github.com/sol/hpack
+
+name:           aisrvadmin-native
+version:        0.2.0.0
+build-type:     Simple
+
+library
+  exposed-modules:
+      Wapp.Apps.AiSrvAdmin.ModulesDef
+      Wapp.Apps.AiSrvAdmin.Types
+      Wapp.Apps.AiSrvAdmin.Statements
+      Wapp.Apps.AiSrvAdmin.Read
+      Wapp.Apps.AiSrvAdmin.Write
+      Wapp.Apps.AiSrvAdmin.Ops
+      Wapp.Apps.AiSrvAdmin.Overview.Types
+      Wapp.Apps.AiSrvAdmin.Overview.Statements
+      Wapp.Apps.AiSrvAdmin.Overview.Read
+  other-modules:
+      Paths_aisrvadmin_native
+  hs-source-dirs:
+      src
+  build-depends:
+      aeson >=2
+    , base >=4.17 && <5
+    , bytestring
+    , ew-general
+    , hasql
+    , hasql-pool
+    , hasql-th
+    , text
+    , uuid
+    , vector
+  default-language: Haskell2010
+
+test-suite contracts
+  type: exitcode-stdio-1.0
+  main-is: Main.hs
+  other-modules:
+      Paths_aisrvadmin_native
+  hs-source-dirs:
+      test
+  build-depends:
+      aeson >=2
+    , aisrvadmin-native
+    , base >=4.17 && <5
+    , bytestring
+    , ew-general
+    , hasql
+    , hasql-pool
+    , hasql-th
+    , text
+    , uuid
+    , vector
+  default-language: Haskell2010

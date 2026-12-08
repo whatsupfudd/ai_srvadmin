@@ -1,0 +1,129 @@
+{
+  "ok": true,
+  "data": {
+    "period": "1h",
+    "windowStart": "2026-12-07T12:00:00.000000Z",
+    "asOf": "2026-12-07T13:00:00.000000Z",
+    "legacyTimeZone": "UTC",
+    "invocations": {
+      "invTotal": "2",
+      "invResponses": "1",
+      "invErrors": "0",
+      "invTimeouts": "0",
+      "invUnresolved": "1",
+      "invSuccessPct": "100.0"
+    },
+    "structured": {
+      "scTotal": "1",
+      "scCompleted": "0",
+      "scFailed": "0",
+      "scRunning": "0",
+      "scUnknown": "1",
+      "scOverdue": "0",
+      "scSuccessPct": null
+    },
+    "inventory": {
+      "providersEnabled": "1",
+      "modelsEnabled": "1",
+      "deploymentsEnabled": "1",
+      "consumersEnabled": "1",
+      "grantsEnabled": "2",
+      "grantsEligible": "1",
+      "grantsIneligible": "1",
+      "accountsCredentialIssues": "1"
+    },
+    "outstanding": {
+      "invOutstanding": "2",
+      "scRecordedRunning": "0",
+      "scDeadlinePassed": "1"
+    },
+    "buckets": [
+      {
+        "bucketStart": "2026-12-07T12:00:00.000000Z",
+        "bucketEnd": "2026-12-07T12:05:00.000000Z",
+        "bucketInvocations": "2",
+        "bucketStructured": "0"
+      },
+      {
+        "bucketStart": "2026-12-07T12:05:00.000000Z",
+        "bucketEnd": "2026-12-07T12:10:00.000000Z",
+        "bucketInvocations": "0",
+        "bucketStructured": "1"
+      },
+      {
+        "bucketStart": "2026-12-07T12:10:00.000000Z",
+        "bucketEnd": "2026-12-07T12:15:00.000000Z",
+        "bucketInvocations": "0",
+        "bucketStructured": "0"
+      },
+      {
+        "bucketStart": "2026-12-07T12:15:00.000000Z",
+        "bucketEnd": "2026-12-07T12:20:00.000000Z",
+        "bucketInvocations": "0",
+        "bucketStructured": "0"
+      },
+      {
+        "bucketStart": "2026-12-07T12:20:00.000000Z",
+        "bucketEnd": "2026-12-07T12:25:00.000000Z",
+        "bucketInvocations": "0",
+        "bucketStructured": "0"
+      },
+      {
+        "bucketStart": "2026-12-07T12:25:00.000000Z",
+        "bucketEnd": "2026-12-07T12:30:00.000000Z",
+        "bucketInvocations": "0",
+        "bucketStructured": "0"
+      },
+      {
+        "bucketStart": "2026-12-07T12:30:00.000000Z",
+        "bucketEnd": "2026-12-07T12:35:00.000000Z",
+        "bucketInvocations": "0",
+        "bucketStructured": "0"
+      },
+      {
+        "bucketStart": "2026-12-07T12:35:00.000000Z",
+        "bucketEnd": "2026-12-07T12:40:00.000000Z",
+        "bucketInvocations": "0",
+        "bucketStructured": "0"
+      },
+      {
+        "bucketStart": "2026-12-07T12:40:00.000000Z",
+        "bucketEnd": "2026-12-07T12:45:00.000000Z",
+        "bucketInvocations": "0",
+        "bucketStructured": "0"
+      },
+      {
+        "bucketStart": "2026-12-07T12:45:00.000000Z",
+        "bucketEnd": "2026-12-07T12:50:00.000000Z",
+        "bucketInvocations": "0",
+        "bucketStructured": "0"
+      },
+      {
+        "bucketStart": "2026-12-07T12:50:00.000000Z",
+        "bucketEnd": "2026-12-07T12:55:00.000000Z",
+        "bucketInvocations": "0",
+        "bucketStructured": "0"
+      },
+      {
+        "bucketStart": "2026-12-07T12:55:00.000000Z",
+        "bucketEnd": "2026-12-07T13:00:00.000000Z",
+        "bucketInvocations": "0",
+        "bucketStructured": "0"
+      }
+    ],
+    "providers": [
+      {
+        "provider": "Fixture provider",
+        "basis": "snapshot",
+        "providerInvocations": "1",
+        "providerStructured": "0"
+      },
+      {
+        "provider": "Unattributed",
+        "basis": "unknown",
+        "providerInvocations": "1",
+        "providerStructured": "1"
+      }
+    ]
+  }
+}

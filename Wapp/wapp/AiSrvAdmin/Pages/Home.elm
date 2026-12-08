@@ -6,6 +6,7 @@ import Html.Extra as X
 import Options exposing (RenderOptions)
 import AiSrvAdmin.Domain.Catalogue as C
 import AiSrvAdmin.Components.Ui as Ui
+import AiSrvAdmin.Components.Overview as Overview
 
 future : String -> Html msg
 future section = H.button (Mx.invokeWithSwap "#ais-workspace" "aisPlanned" [("section",Mx.strL section)] [ A.type_ "button", A.class "ais-button ais-future" ]) [ H.text section ]
@@ -17,7 +18,7 @@ default options =
         , H.div [ A.class "ais-layout" ]
             [ H.nav [ A.class "ais-nav", A.attribute "aria-label" "Workspaces" ]
                 [ H.h2 [] [ H.text "Administration" ], H.div [ A.class "ais-nav-list" ] (List.map (\c -> Ui.browse c (C.label c)) C.catalogues)
-                , H.h2 [] [ H.text "Intelligence" ], H.div [ A.class "ais-nav-list" ] (List.map future ["Overview", "Consumption", "Results", "Analysis"]) ]
+                , H.h2 [] [ H.text "Intelligence" ], H.div [ A.class "ais-nav-list" ] (Overview.openButton "Overview" :: List.map future ["Consumption", "Results", "Analysis"]) ]
             , Ui.initial
             ]
         ] ], [ X.script [ A.src (options.appRoot ++ "/js/aisrvadmin-ui.js"), A.type_ "module" ] "" ] )

@@ -53,3 +53,58 @@
 .wapp-auth-gate{max-width:520px;margin:12vh auto;padding:24px;background:#111d30;border:1px solid #2a3b53;border-radius:18px;}.wapp-auth-gate button{margin:8px 8px 0 0;padding:10px 14px;}
 @media(max-width:760px){.ais-layout{grid-template-columns:1fr;}.ais-nav{border-inline-end:0;border-bottom:1px solid var(--line);padding:12px 16px;gap:5px;}.ais-nav-list{display:flex;overflow-x:auto;gap:6px;padding-bottom:4px;}.ais-nav .ais-button{flex:none;border:1px solid var(--line);}.ais-nav h2{padding:0;}.ais-top{padding:12px;gap:8px;}.ais-brand{font-size:1.02rem;gap:8px;}.ais-environment{font-size:.75rem;}.ais-top .ais-button{padding:6px 10px;}.ais-workspace{padding:18px 16px;}.ais-metrics{grid-template-columns:repeat(2,minmax(0,1fr));}.ais-metric strong{font-size:1.35rem;}}
 @media(prefers-reduced-motion:reduce){.ais-app *{scroll-behavior:auto!important;transition:none!important;}}
+
+
+/* AIS-ADM-02 — Operational overview. All business HTML is rendered in Fuddle. */
+.ais-overview{display:grid;gap:18px;min-width:0;--structured:#b5a4ff;}
+.ais-app[data-theme=light] .ais-overview{--structured:#6550b8;}
+.ais-overview .ais-overview-heading{margin-bottom:0;}
+.ais-layout:has(#ais-overview-content) [data-ais-overview-nav]{background:var(--raised);color:var(--accent);}
+.ais-overview-toolbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;}
+.ais-periods{display:flex;gap:5px;flex-wrap:wrap;}
+.ais-period-active{border-color:var(--accent);color:var(--accent);background:var(--raised);font-weight:700;}
+.ais-as-of{font-variant-numeric:tabular-nums;}
+.ais-ledgers,.ais-overview-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start;}
+.ais-ledger,.ais-overview-panel{border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:clamp(15px,2vw,24px);}
+.ais-ledger{border-top:3px solid var(--accent);height:100%;}
+.ais-sc-ledger{border-top-color:var(--structured);}
+.ais-ledger h2,.ais-overview-panel h2{font-size:1.05rem;color:var(--ink);font-weight:700;}
+.ais-ledger-head{display:flex;gap:16px;justify-content:space-between;align-items:flex-start;margin:14px 0;}
+.ais-big-number{font-size:clamp(1.7rem,4vw,3.1rem);line-height:1.1;letter-spacing:-.045em;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;}
+.ais-rate{max-width:11rem;text-align:end;}
+.ais-rate strong{font-size:1.4rem;color:var(--accent);font-variant-numeric:tabular-nums;}
+.ais-sc-ledger .ais-rate strong{color:var(--structured);}
+.ais-stat-list{list-style:none;padding:0;margin:0;display:grid;gap:0;}
+.ais-stat{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-top:1px solid var(--line);align-items:baseline;}
+.ais-stat strong,.ais-overview-metric strong,.ais-inventory-item strong{font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
+.ais-good strong{color:var(--green);}.ais-bad strong{color:var(--error);}.ais-warn strong{color:var(--amber);}
+.ais-panel-heading{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-bottom:14px;}
+.ais-chart-key{display:flex;flex-wrap:wrap;gap:12px;color:var(--muted);font-size:.85rem;}
+.ais-chart-key span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:2px;margin-inline-end:6px;background:var(--accent);}
+.ais-chart-key .ais-key-sc::before{background:var(--structured);}
+.ais-overview-chart-scroll,.ais-overview-table-scroll{overflow-x:auto;max-width:100%;}
+.ais-overview-chart{display:grid;grid-template-columns:repeat(var(--ais-slots),minmax(34px,1fr));gap:3px;min-width:calc(var(--ais-slots) * 37px);padding-bottom:6px;}
+.ais-bucket{min-width:0;text-align:center;}
+.ais-bucket-bars{height:128px;display:flex;align-items:end;justify-content:center;gap:2px;border-bottom:1px solid var(--line);background:repeating-linear-gradient(to top,transparent 0,transparent calc(25% - 1px),var(--line) calc(25% - 1px),var(--line) 25%);}
+.ais-overview-bar{width:40%;max-width:20px;border-radius:3px 3px 0 0;}
+.ais-bar-inv{background:var(--accent);}.ais-bar-sc{background:var(--structured);}
+.ais-bucket-label{display:block;font-size:.67rem;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;}
+.ais-overview-table{border-collapse:collapse;width:100%;font-size:.87rem;}
+.ais-overview-table th,.ais-overview-table td{text-align:start;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top;}
+.ais-overview-table thead th{color:var(--muted);font-weight:600;}
+.ais-overview-table td{font-variant-numeric:tabular-nums;white-space:nowrap;}
+.ais-provider-table th:first-child{overflow-wrap:anywhere;min-width:110px;}
+.ais-provider-table td,.ais-provider-table thead th:not(:first-child){text-align:end;}
+.ais-provider-table{margin-bottom:10px;}
+.ais-attention-grid,.ais-inventory-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+.ais-overview-metric,.ais-inventory-item{display:grid;gap:4px;background:var(--bg);padding:13px;border-radius:9px;}
+.ais-overview-metric strong,.ais-inventory-item strong{font-size:1.5rem;line-height:1.15;}
+.ais-inventory-item .ais-button{text-align:start;padding:5px 0;border:0;background:transparent;color:var(--accent);min-height:34px;}
+.ais-attention-note{margin-top:14px;margin-bottom:0;}
+.ais-overview-method p{margin:0 0 10px;max-width:85ch;color:var(--muted);overflow-wrap:anywhere;}
+.ais-inventory-grid + p{margin-top:12px;}
+@media(max-width:1080px){.ais-overview-columns{grid-template-columns:1fr;}}
+@media(max-width:760px){.ais-ledgers{grid-template-columns:1fr;}.ais-ledger-head{gap:8px;}.ais-overview{gap:12px;}.ais-overview-metric,.ais-inventory-item{padding:10px;}.ais-attention-grid,.ais-inventory-grid{gap:7px;}.ais-periods .ais-button{min-width:52px;}}
+
+.ais-attention-links{display:flex;gap:8px;flex-wrap:wrap;}
+@media(min-width:1081px){.ais-attention-grid{grid-template-columns:repeat(3,minmax(0,1fr));}}

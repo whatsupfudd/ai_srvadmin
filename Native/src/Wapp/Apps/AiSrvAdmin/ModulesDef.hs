@@ -7,7 +7,7 @@ import qualified Native.ABI as ABI
 import Wapp.Apps.AiSrvAdmin.Ops
 
 exports :: [(Text, [(Text, NativeLibFunction)])]
-exports = [("aisrvadmin.app", [("listCatalogue",listCatalogue),("saveProvider",saveProvider)])]
+exports = [("aisrvadmin.app", [("listCatalogue",listCatalogue),("saveProvider",saveProvider),("getOverview",getOverview)])]
 
 ew_plugin_init :: IO ()
 ew_plugin_init = do

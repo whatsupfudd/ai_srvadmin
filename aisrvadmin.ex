@@ -26,3 +26,11 @@ functions:
   action:
     Function:
       DynRoutes: aisPlanned
+- id: aisOverview
+  action:
+    Function:
+      DynRoutes: aisOverview
+- id: aisRefreshOverview
+  action:
+    Function:
+      DynRoutes: aisRefreshOverview

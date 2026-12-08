@@ -8,6 +8,8 @@ import Hasql.Pool (Pool)
 import Wapp.Apps.AiSrvAdmin.Types
 import qualified Wapp.Apps.AiSrvAdmin.Read as R
 import qualified Wapp.Apps.AiSrvAdmin.Write as W
+import qualified Wapp.Apps.AiSrvAdmin.Overview.Types as O
+import qualified Wapp.Apps.AiSrvAdmin.Overview.Read as OR
 
 type NativeLibFunction = Pool -> (A.Value, Maybe Text) -> IO (Either String Lbs.ByteString)
 -- Development sandbox: no principal or role checks, no API transport.
@@ -30,3 +32,11 @@ saveProvider pool (raw,_) = case A.fromJSON raw of
 
 respond :: A.Value -> IO (Either String Lbs.ByteString)
 respond = pure . Right . A.encode
+
+
+getOverview :: NativeLibFunction
+getOverview pool (raw,_) = case A.fromJSON raw of
+  A.Error e -> respond (failure (Failure "invalid_request" (T.pack e)))
+  A.Success (O.OverviewRequest p) -> do
+    r <- OR.getOverview pool p
+    respond $ either failure (\x -> A.object ["ok" A..= True, "data" A..= x]) r

@@ -58,7 +58,7 @@ listStmt Grants = [TH.vectorStatement|
 -- Creation is explicit; duplicate names produce Nothing, not silent upsert.
 createProviderStmt :: Statement (Text, Text, Int32) (Maybe DbRow)
 createProviderStmt = [TH.maybeStatement|
-  insert into aiservice(name,description,status) values ($1::text,$2::text,$3::int4)
+  insert into aiservice (name,description,status) values ($1::text,$2::text,$3::int4)
   on conflict do nothing
   returning eid::text,name::text,description::text,status::int4,'New provider'::text
   |]

@@ -28,7 +28,7 @@ loaded _ raw = R.Forward
 planned : R.DynInvokeFct msg
 planned _ raw =
     case D.decodeValue (R.hxParamsP (D.field "section" D.string)) raw of
-        Ok s -> if List.member s ["Overview", "Consumption", "Results", "Analysis"] then R.Forward [ Ui.planned s ] else R.Forward [ Ui.errorView "invalid_request" "Unknown workspace." ]
+        Ok s -> if List.member s ["Consumption", "Results", "Analysis"] then R.Forward [ Ui.planned s ] else R.Forward [ Ui.errorView "invalid_request" "Unknown workspace." ]
         Err _ -> R.Forward [ Ui.errorView "invalid_request" "Unknown workspace." ]
 
 registrations : List (String, R.DynInvokeFct msg, List (String, R.CompContinuation msg))
