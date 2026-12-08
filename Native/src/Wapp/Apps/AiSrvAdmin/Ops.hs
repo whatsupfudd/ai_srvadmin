@@ -14,6 +14,8 @@ import qualified Wapp.Apps.AiSrvAdmin.Overview.Read as OR
 import qualified Wapp.Apps.AiSrvAdmin.Activity.Types as AT
 import qualified Wapp.Apps.AiSrvAdmin.Activity.Read as AR
 import qualified Wapp.Apps.AiSrvAdmin.Provision.Read as PR
+import qualified Wapp.Apps.AiSrvAdmin.Admin.Read as ADR
+import qualified Wapp.Apps.AiSrvAdmin.Admin.Write as ADW
 
 type NativeLibFunction = Pool -> (A.Value, Maybe Text) -> IO (Either String Lbs.ByteString)
 -- Development sandbox: no principal or role checks, no API transport.
@@ -61,3 +63,13 @@ getProvisionTree pool _ = PR.getTree pool >>= respond . either failure envelope
 
 envelope :: A.ToJSON a => a -> A.Value
 envelope x = A.object ["ok" A..= True,"data" A..= x]
+
+getAdminEditor :: NativeLibFunction
+getAdminEditor pool (raw,_) = case A.fromJSON raw of
+  A.Error _ -> respond (failure (Failure "invalid_request" "Invalid editor identity."))
+  A.Success target -> ADR.getEditor pool target >>= respond . either failure envelope
+
+saveAdmin :: NativeLibFunction
+saveAdmin pool (raw,_) = case A.fromJSON raw of
+  A.Error _ -> respond (failure (Failure "invalid_request" "Check the resource fields, status, categories and credential input."))
+  A.Success cmd -> ADW.execute pool cmd >>= respond . either failure envelope

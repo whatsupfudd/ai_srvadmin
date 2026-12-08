@@ -24,3 +24,18 @@ if (root) {
   });
   observer.observe(root, {childList: true, subtree: true});
 }
+
+// Focus the returned provisioning editor; narrow layouts stack it above the tree.
+// No application state, data fetching or independent transport.
+if (root) {
+  const adminObserver = new MutationObserver(records => {
+    for (const record of records) for (const node of record.addedNodes) {
+      if (node instanceof Element && node.matches('#ais-provision-editor[data-ais-admin-open]')) {
+        node.focus({preventScroll: true});
+        node.scrollIntoView({block: 'nearest', behavior: 'auto'});
+        return;
+      }
+    }
+  });
+  adminObserver.observe(root, {childList: true, subtree: true});
+}

@@ -1,5 +1,5 @@
 name: aisrvadmin-native
-version: 0.3.0.0
+version: 0.4.0.0
 dependencies:
 - base >= 4.17 && < 5
 - aeson >= 2
@@ -11,6 +11,7 @@ dependencies:
 - hasql
 - hasql-pool
 - hasql-th
+- hasql-transaction
 - ew-general
 library:
   source-dirs: src
@@ -29,6 +30,10 @@ library:
   - Wapp.Apps.AiSrvAdmin.Activity.Read
   - Wapp.Apps.AiSrvAdmin.Provision.Types
   - Wapp.Apps.AiSrvAdmin.Provision.Read
+  - Wapp.Apps.AiSrvAdmin.Admin.Types
+  - Wapp.Apps.AiSrvAdmin.Admin.Statements
+  - Wapp.Apps.AiSrvAdmin.Admin.Read
+  - Wapp.Apps.AiSrvAdmin.Admin.Write
 tests:
   contracts:
     main: Main.hs

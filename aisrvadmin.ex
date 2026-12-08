@@ -54,3 +54,11 @@ functions:
   action:
     Function:
       DynRoutes: aisRequestDetail
+- id: aisAdminEditor
+  action:
+    Function:
+      DynRoutes: aisAdminEditor
+- id: aisAdminSave
+  action:
+    Function:
+      DynRoutes: aisAdminSave

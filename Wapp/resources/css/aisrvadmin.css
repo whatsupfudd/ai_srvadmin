@@ -140,3 +140,44 @@
 .ais-page-controls{justify-content:space-between}
 @media(max-width:1050px){.ais-activity-columns{grid-template-columns:1fr}.ais-inspector{order:-1}.ais-activity-filter{grid-template-columns:repeat(2,minmax(0,1fr))}.ais-activity-filter .ais-search-field{grid-column:span 2}}
 @media(max-width:480px){.ais-activity-filter{grid-template-columns:1fr}.ais-activity-filter .ais-search-field{grid-column:span 1}.ais-tree-children{padding-inline-start:7px;margin-inline-start:5px;padding-inline-end:4px}.ais-tree-summary{padding:8px}.ais-tree-title{flex-basis:100px}.ais-activity-row{flex-direction:column}.ais-inspector-grid{grid-template-columns:1fr}}
+
+/* AIS-ADM-04: a quiet, compact-but-spaced tree, not a stack of nested cards.
+   The scoped selector intentionally outranks `.ais-app summary`. */
+.ais-provision-columns{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:24px;align-items:start;}
+.ais-provision-tree{min-width:0;overflow-wrap:anywhere;}
+.ais-provision-tree .ais-tree-node{border:0;border-radius:0;background:transparent;margin:0;}
+.ais-provision-tree>.ais-tree-root{border-bottom:1px solid var(--line);padding-block:8px;}
+.ais-provision-tree>.ais-tree-root:first-of-type{border-top:1px solid var(--line);}
+.ais-app .ais-tree-summary{display:grid;grid-template-columns:12px minmax(0,1fr) auto;column-gap:10px;row-gap:4px;align-items:center;padding:9px 8px;min-height:42px;list-style:none;color:var(--ink);border-radius:6px;}
+.ais-app .ais-tree-summary::-webkit-details-marker{display:none;}
+.ais-app .ais-tree-summary::marker{content:"";}
+.ais-app .ais-tree-summary::before{content:"";display:block;inline-size:7px;block-size:7px;border-block-start:1.5px solid var(--muted);border-inline-end:1.5px solid var(--muted);transform:rotate(45deg);}
+.ais-app .ais-tree-node[open]>.ais-tree-summary::before{content:"";transform:rotate(135deg);}
+.ais-app .ais-tree-summary:hover{background:var(--raised);}
+.ais-tree-title{font-weight:550;min-width:0;overflow-wrap:anywhere;line-height:1.4;}
+.ais-tree-root>.ais-tree-summary .ais-tree-title{font-weight:750;font-size:1.06rem;}
+.ais-tree-group>.ais-tree-summary .ais-tree-title{font-weight:650;color:var(--muted);}
+.ais-tree-count{font-size:.82rem;color:var(--muted);font-variant-numeric:tabular-nums;text-align:end;}
+.ais-tree-summary .ais-status{font-weight:550;font-size:.75rem;white-space:normal;justify-self:end;text-align:end;}
+.ais-tree-summary .ais-status::before{display:none;}
+.ais-provision-tree .ais-tree-children{margin-inline:12px 0;padding:0 0 4px 12px;border-inline-start:1px solid var(--line);}
+.ais-tree-info{padding:5px 8px 9px;display:grid;gap:4px;}
+.ais-tree-info .ais-id{font-size:.72rem;overflow-wrap:anywhere;}
+.ais-tree-empty{padding:6px 8px;font-size:.82rem;color:var(--muted);}
+.ais-app .ais-tree-action{background:transparent;border:0;min-height:42px;padding:8px;color:var(--accent);font:inherit;font-size:.88rem;font-weight:600;text-align:start;cursor:pointer;white-space:normal;}
+.ais-tree-action:hover{text-decoration:underline;}
+.ais-app .ais-provider-settings>summary,.ais-app .ais-register-provider>summary{font-size:.9rem;font-weight:600;padding:9px 8px;}
+.ais-register-provider{margin-bottom:14px;}
+.ais-provision-editor{min-width:0;border-inline-start:1px solid var(--line);padding-inline-start:20px;display:grid;gap:14px;overflow-wrap:anywhere;scroll-margin-block:20px;}
+.ais-provision-editor h2{font-size:1.25rem;color:var(--ink);font-weight:700;line-height:1.35;}
+.ais-admin-heading{display:grid;gap:5px;}
+.ais-admin-form{padding:0;max-width:none;}
+.ais-credential-section{border-top:1px solid var(--line);padding-top:16px;display:grid;gap:12px;}
+.ais-credential-list{padding:0;margin:0;list-style:none;}
+.ais-credential-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 12px;padding:10px 0;border-bottom:1px solid var(--line);align-items:start;}
+.ais-credential-row>.ais-note{grid-column:1/-1;}
+.ais-admin-disclosure{border-bottom:1px solid var(--line);padding-bottom:10px;}
+.ais-admin-disclosure[open]>.ais-form{margin-top:12px;}
+.ais-provision-footnote{margin-top:24px!important;font-size:.8rem;}
+@media(max-width:1160px){.ais-provision-columns{grid-template-columns:minmax(0,1fr);gap:18px;}.ais-provision-editor{order:-1;border-inline-start:0;border-bottom:1px solid var(--line);padding:0 0 16px;}.ais-provision-editor:not([data-ais-admin-open]){display:none;}}
+@media(max-width:480px){.ais-provision-tree .ais-tree-children{margin-inline-start:8px;padding-inline-start:7px;}.ais-app .ais-tree-summary{column-gap:7px;padding-inline:4px;grid-template-columns:10px minmax(0,1fr) auto;}.ais-tree-summary .ais-status{font-size:.7rem;}.ais-provision-tree .ais-provider-settings>.ais-form{margin-inline-start:0;}}

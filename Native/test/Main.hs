@@ -6,6 +6,7 @@ import qualified Wapp.Apps.AiSrvAdmin.Overview.Types as O
 
 import qualified Wapp.Apps.AiSrvAdmin.Activity.Types as AT
 import qualified Wapp.Apps.AiSrvAdmin.Provision.Types as PT
+import qualified Wapp.Apps.AiSrvAdmin.Admin.Types as AD
 
 check :: String -> Bool -> IO ()
 check label ok = if ok then putStrLn ("PASS: " ++ label) else fail label
@@ -58,3 +59,15 @@ main = do
   check "activity typed detail precision and nulls" (A.eitherDecode (A.encode detail) == Right detail)
   let tree = PT.Tree [PT.Node "providers" "" "group" "Providers" "" Nothing "",PT.Node "p:1" "providers" "provider" "Lab" "Example" (Just 1) "uuid"]
   check "provision tree round trip" (A.eitherDecode (A.encode tree) == Right tree)
+
+  check "admin editor target" (A.eitherDecode "{\"kind\":\"newAccount\",\"id\":\"1\"}" == Right (AD.EditorTarget "newAccount" 1))
+  check "admin invalid resource identity" (case A.eitherDecode "{\"kind\":\"account\",\"id\":\"2147483648\"}" :: Either String AD.EditorTarget of Left _ -> True; _ -> False)
+  check "admin account registration" (case A.eitherDecode "{\"operation\":\"saveAccount\",\"providerId\":\"1\",\"entityId\":\"\",\"name\":\"  Lab account  \",\"status\":2}" of Right (AD.SaveAccount 1 0 "Lab account" 2) -> True; _ -> False)
+  check "admin invalid status" (case A.eitherDecode "{\"operation\":\"saveAccount\",\"providerId\":\"1\",\"entityId\":\"\",\"name\":\"Lab\",\"status\":7}" :: Either String AD.Command of Left _ -> True; _ -> False)
+  check "admin function categories" (case A.eitherDecode "{\"operation\":\"saveFunction\",\"providerId\":\"1\",\"entityId\":\"\",\"name\":\"message\",\"status\":2,\"endpoint\":\"https://example.invalid\",\"pricingRule\":\"provider-metered\",\"privilegeRule\":\"explicit-resource-grant\",\"categories\":\"[\\\"text-generation\\\"]\"}" of Right (AD.SaveFunction 1 0 "message" 2 _ _ _ "[\"text-generation\"]") -> True; _ -> False)
+  check "admin invalid category object" (case A.eitherDecode "{\"operation\":\"saveFunction\",\"providerId\":\"1\",\"entityId\":\"\",\"name\":\"message\",\"status\":2,\"endpoint\":\"https://example.invalid\",\"pricingRule\":\"x\",\"privilegeRule\":\"y\",\"categories\":\"{}\"}" :: Either String AD.Command of Left _ -> True; _ -> False)
+  check "admin blank secret rejected" (case A.eitherDecode "{\"operation\":\"installCredential\",\"providerId\":\"1\",\"entityId\":\"2\",\"credentialLabel\":\"lab\",\"secret\":\"  \"}" :: Either String AD.Command of Left _ -> True; _ -> False)
+  check "admin exact secret preserved" (case A.eitherDecode "{\"operation\":\"rotateCredential\",\"providerId\":\"1\",\"entityId\":\"2\",\"credentialLabel\":\"lab\",\"secret\":\" fixture-only \"}" of Right (AD.ChangeCredential 1 2 "rotateCredential" "lab" " fixture-only ") -> True; _ -> False)
+  check "admin disable does not require secret" (case A.eitherDecode "{\"operation\":\"disableCredentials\",\"providerId\":\"1\",\"entityId\":\"2\"}" of Right (AD.ChangeCredential 1 2 "disableCredentials" "" "") -> True; _ -> False)
+  let editor = AD.Editor "account" "2" "1" "Lab" 1 "Test" 2 1 "" "" "" "[]" [AD.CredentialMeta "old key" 2 "2026-12-08 10:00:00" True]
+  check "admin editor metadata round trip" (A.eitherDecode (A.encode editor) == Right editor)
