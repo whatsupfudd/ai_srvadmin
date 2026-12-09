@@ -35,7 +35,7 @@ activityStmt = [TH.singletonStatement|
  ), records as (select * from inv union all select * from sc), filtered as (
  select r.* from records r cross join bounds b
  where (b.q->>'outcome'='all' or r.outcome=b.q->>'outcome')
- and (b.q->>'search'='' or strpos(lower(concat_ws(' ',r.request_id,r.provider_name,r.consumer_name,r.model_name,r.operation_name)),lower(b.q->>'search'))>0)
+ and (b.q->>'search'='' or r.entry_key=b.q->>'search' or (left(b.q->>'search',2) not in ('i:','s:') and strpos(lower(concat_ws(' ',r.request_id,r.provider_name,r.consumer_name,r.model_name,r.operation_name)),lower(b.q->>'search'))>0))
  and (b.q->>'cursorTime'='' or (r.submitted,r.entry_key)<(nullif(b.q->>'cursorTime','')::timestamptz,b.q->>'cursorKey'))
  order by r.submitted desc,r.entry_key desc limit 21
  ), page as (select * from filtered order by submitted desc,entry_key desc limit 20)
@@ -92,7 +92,7 @@ detailStmt = [TH.maybeStatement|
  'responsePreview',jsonb_build_object('previewText',case when x.kind=3 then null else left(x.content,4000) end,'originalChars',length(x.content)::text,'omitted',(x.kind=3 and x.content is not null),'truncated',(not (x.kind=3) and coalesce(length(x.content)>4000,false)))) order by x.created_at,x.uid) from
  (select * from cresponse x where x.crequest_fk=q.uid and x.created_at at time zone b.legacy_tz<b.as_of order by x.created_at,x.uid limit 20) x),'[]'::jsonb),
  'responseCount',(select count(*) from cresponse x where x.crequest_fk=q.uid and x.created_at at time zone b.legacy_tz<b.as_of)::text,
- 'assetLinks',coalesce((select jsonb_agg(jsonb_build_object('assetId',a.eid::text,'assetName',left(a.name,240),'mediaType',a.contenttype,'sizeBytes',a.size::text,
+ 'assetLinks',coalesce((select jsonb_agg(jsonb_build_object('assetUid',a.uid::text,'assetId',a.eid::text,'assetName',left(a.name,240),'mediaType',a.contenttype,'sizeBytes',a.size::text,
  'assetStatus',a.status,'linkStatus',z.status,'linkedResponseId',z.response_id) order by z.link_uid) from
  (select l.uid as link_uid,l.asset_fk,l.status,x.eid::text as response_id from assetresponselink l join cresponse x on x.uid=l.response_fk
  where x.crequest_fk=q.uid and x.created_at at time zone b.legacy_tz<b.as_of and l.created_at at time zone b.legacy_tz<b.as_of order by l.uid limit 50) z join asset a on a.uid=z.asset_fk),'[]'::jsonb),

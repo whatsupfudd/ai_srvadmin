@@ -64,9 +64,9 @@ type alias Response = { responseId : String, responseTime : String, responseKind
 responseDecoder : Decoder Response
 responseDecoder = D.map4 Response (str "responseId") (str "responseTime") (int "responseKind") (D.field "responsePreview" previewDecoder)
 
-type alias AssetLink = { assetId : String, assetName : Maybe String, mediaType : Maybe String, sizeBytes : String, assetStatus : Int, linkStatus : Int, linkedResponseId : String }
+type alias AssetLink = { assetUid : String, assetId : String, assetName : Maybe String, mediaType : Maybe String, sizeBytes : String, assetStatus : Int, linkStatus : Int, linkedResponseId : String }
 assetDecoder : Decoder AssetLink
-assetDecoder = D.map7 AssetLink (str "assetId") (maybeStr "assetName") (maybeStr "mediaType") (str "sizeBytes") (int "assetStatus") (int "linkStatus") (str "linkedResponseId")
+assetDecoder = D.map8 AssetLink (str "assetUid") (str "assetId") (maybeStr "assetName") (maybeStr "mediaType") (str "sizeBytes") (int "assetStatus") (int "linkStatus") (str "linkedResponseId")
 
 type alias Usage = { inputTokens : Maybe String, outputTokens : Maybe String, cachedInputTokens : Maybe String, providerRequestId : Maybe String }
 usageDecoder : Decoder Usage

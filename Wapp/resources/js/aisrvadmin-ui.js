@@ -15,7 +15,7 @@ if (root) {
   const observer = new MutationObserver(records => {
     if (!window.matchMedia('(max-width: 1050px)').matches) return;
     for (const record of records) for (const node of record.addedNodes) {
-      if (node instanceof Element && node.matches('#ais-activity-detail[data-ais-inspected]')) {
+      if (node instanceof Element && node.matches('#ais-activity-detail[data-ais-inspected], #ais-asset-detail[data-ais-inspected]')) {
         node.focus({preventScroll: true});
         node.scrollIntoView({block: 'start', behavior: 'auto'});
         return;

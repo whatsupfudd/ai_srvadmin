@@ -84,7 +84,7 @@ instance ToJSON Response
 instance FromJSON Response
 
 data AssetLink = AssetLink
-  { assetId :: Text, assetName :: Maybe Text, mediaType :: Maybe Text
+  { assetUid :: Text, assetId :: Text, assetName :: Maybe Text, mediaType :: Maybe Text
   , sizeBytes :: Text, assetStatus :: Int32, linkStatus :: Int32, linkedResponseId :: Text
   } deriving (Eq, Show, Generic)
 instance ToJSON AssetLink

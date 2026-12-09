@@ -14,6 +14,8 @@ import qualified Wapp.Apps.AiSrvAdmin.Consumer.Types as CS
 import qualified Wapp.Apps.AiSrvAdmin.Usage.Types as U
 import qualified Wapp.Apps.AiSrvAdmin.Finance.Types as F
 
+import qualified Wapp.Apps.AiSrvAdmin.Asset.Types as AS
+
 check :: String -> Bool -> IO ()
 check label ok = if ok then putStrLn ("PASS: " ++ label) else fail label
 
@@ -60,7 +62,7 @@ main = do
       none = AT.Preview Nothing Nothing False False
       binary = AT.Preview Nothing (Just "123456") True False
       usage = AT.Usage (Just "9007199254740993") Nothing (Just "0") Nothing
-      detail = AT.Detail e "2026-12-07T13:00:00Z" "UTC" none none Nothing (Just "2000") Nothing Nothing Nothing none [] "0" [AT.Response "r" "2026-12-07T12:00:02Z" 3 binary] "1" [AT.AssetLink "a" Nothing Nothing "9007199254740993" 1 1 "r"] "1" (Just usage)
+      detail = AT.Detail e "2026-12-07T13:00:00Z" "UTC" none none Nothing (Just "2000") Nothing Nothing Nothing none [] "0" [AT.Response "r" "2026-12-07T12:00:02Z" 3 binary] "1" [AT.AssetLink "17" "a" Nothing Nothing "9007199254740993" 1 1 "r"] "1" (Just usage)
   check "activity typed page round trip" (A.eitherDecode (A.encode page) == Right page)
   check "activity typed detail precision and nulls" (A.eitherDecode (A.encode detail) == Right detail)
   let tree = PT.Tree [PT.Node "providers" "" "group" "Providers" "" Nothing "",PT.Node "p:1" "providers" "provider" "Lab" "Example" (Just 1) "uuid"]
@@ -136,3 +138,16 @@ main = do
         "2026-12-08T10:00:00Z" "2026-12-08T12:00:00Z" (Just "1000") Nothing (Just "500")
         (Just "2026-12-01") (Just "token") (Just "USD") (Just "2") (Just "0.5") (Just "4") (Just "Fixture tariff") Nothing "missing_cache"
   check "basis projection preserves missing measurement and amount" (A.eitherDecode (A.encode basis08) == Right basis08)
+
+  check "asset filters round trip" (A.eitherDecode (A.encode (AS.Query "all" "image" "unlinked" "id:12" 0)) == Right (AS.Query "all" "image" "unlinked" "id:12" 0))
+  check "asset int4 overflow rejected" (case A.eitherDecode "{\"assetUid\":\"2147483648\",\"beforeLink\":\"0\"}" :: Either String AS.DetailTarget of Left _ -> True; _ -> False)
+  check "asset malformed cursor rejected" (case A.eitherDecode "{\"assetUid\":\"1\",\"beforeLink\":\"01\"}" :: Either String AS.DetailTarget of Left _ -> True; _ -> False)
+  check "asset metadata null clearing contract" (A.eitherDecode "{\"operation\":\"saveMetadata\",\"assetUid\":\"1\",\"name\":\"\",\"description\":\"Example\",\"notes\":\"\"}" == Right (AS.SaveMetadata 1 "" "Example" ""))
+  check "asset status rejects unknown code" (case A.eitherDecode "{\"operation\":\"setAssetStatus\",\"assetUid\":\"1\",\"status\":0}" :: Either String AS.Command of Left _ -> True; _ -> False)
+  check "asset link scoped command" (A.eitherDecode "{\"operation\":\"setLinkStatus\",\"assetUid\":\"1\",\"linkUid\":\"2\",\"status\":3}" == Right (AS.SetLinkStatus 1 2 3))
+  check "asset preview MIME allowlist" (AS.previewType (Just "IMAGE/PNG") == Just ("image","image/png") && AS.previewType (Just "image/svg+xml")==Nothing && AS.previewType (Just "text/html")==Nothing && AS.previewType Nothing==Nothing)
+  let ar09 = AS.Row "1" "fixture-uuid" "2026-12-08 12:00:00" 1 Nothing (Just "image/png") "9007199254740993" 2 "2" "1" "1"
+      ad09 = AS.Detail ar09 Nothing (Just "fixture") True [AS.Link "2" 1 "2026-12-08 12:00:00" "response-uuid" "3" "request-uuid" "fixture consumer" "fixture provider"] Nothing "2026-12-08T12:00:00Z" "UTC"
+  check "asset detail typed roundtrip preserves large bytes" (A.eitherDecode (A.encode ad09)==Right ad09)
+  let ax09 = AS.Access "1" "size_match" "fixture" (Just "9007199254740993") Nothing Nothing Nothing Nothing
+  check "asset storage check roundtrip has no URL" (case A.eitherDecode (A.encode ax09) of Right x -> x==ax09; Left _ -> False)

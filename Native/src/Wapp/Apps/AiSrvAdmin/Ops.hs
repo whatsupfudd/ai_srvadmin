@@ -30,6 +30,10 @@ import qualified Wapp.Apps.AiSrvAdmin.Finance.Read as FR
 import qualified Wapp.Apps.AiSrvAdmin.Finance.Write as FW
 import qualified Wapp.Apps.AiSrvAdmin.Finance.Types as FT
 
+import qualified Wapp.Apps.AiSrvAdmin.Asset.Read as ASR
+import qualified Wapp.Apps.AiSrvAdmin.Asset.Write as ASW
+import qualified Wapp.Apps.AiSrvAdmin.Asset.Storage as ASS
+
 type NativeLibFunction = Pool -> (A.Value, Maybe Text) -> IO (Either String Lbs.ByteString)
 -- Development sandbox: no principal or role checks, no API transport.
 listCatalogue :: NativeLibFunction
@@ -142,3 +146,23 @@ simulateCost :: NativeLibFunction
 simulateCost _ (raw,_) = case A.fromJSON raw of
   A.Error _ -> respond (failure (Failure "invalid_request" "Check token counts, currency and both rate schedules."))
   A.Success q -> respond (envelope (FT.simulate q))
+
+listAssets :: NativeLibFunction
+listAssets pool (raw,_) = case A.fromJSON raw of
+  A.Error _ -> respond (failure (Failure "invalid_request" "Check asset filters."))
+  A.Success q -> ASR.listAssets pool q >>= respond . either failure envelope
+
+getAssetDetail :: NativeLibFunction
+getAssetDetail pool (raw,_) = case A.fromJSON raw of
+  A.Error _ -> respond (failure (Failure "invalid_request" "Invalid asset identity or lineage cursor."))
+  A.Success q -> ASR.getDetail pool q >>= respond . either failure envelope
+
+saveAsset :: NativeLibFunction
+saveAsset pool (raw,_) = case A.fromJSON raw of
+  A.Error _ -> respond (failure (Failure "invalid_request" "Check asset identity, metadata or status."))
+  A.Success q -> ASW.execute pool q >>= respond . either failure envelope
+
+getAssetAccess :: NativeLibFunction
+getAssetAccess pool (raw,_) = case A.fromJSON raw of
+  A.Error _ -> respond (failure (Failure "invalid_request" "Invalid asset access request."))
+  A.Success q -> ASS.getAccess pool q >>= respond . either failure envelope

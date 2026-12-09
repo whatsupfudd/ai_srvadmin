@@ -6,6 +6,8 @@ import Html.Htmx as Mx
 import AiSrvAdmin.Components.Ui as Ui
 import AiSrvAdmin.Domain.Activity as D
 
+import AiSrvAdmin.Components.Asset as Asset
+
 queryParams q = List.map (\(k,v) -> (k,Mx.strL v)) (D.pairs q)
 
 openWith : D.Query -> String -> Html msg
@@ -148,7 +150,7 @@ assetView : D.AssetLink -> Html msg
 assetView a = H.div [A.class "ais-response"]
     [ H.h3 [] [H.text (Maybe.withDefault "Unnamed asset" a.assetName)],H.p [A.class "ais-note"] [H.text (missing a.mediaType ++ " · " ++ a.sizeBytes ++ " bytes")]
     , H.p [A.class "ais-id"] [H.text a.assetId],field "Linked response" a.linkedResponseId
-    , H.p [A.class "ais-note"] [H.text ("Asset: " ++ Ui.statusLabel a.assetStatus ++ " · link: " ++ Ui.statusLabel a.linkStatus)] ]
+    , H.p [A.class "ais-note"] [H.text ("Asset: " ++ Ui.statusLabel a.assetStatus ++ " · link: " ++ Ui.statusLabel a.linkStatus)], Asset.focusButton a.assetUid "Explore asset" ]
 
 countLabel : String -> List a -> String -> String
 countLabel label rows total = label ++ " · showing " ++ String.fromInt (List.length rows) ++ " of " ++ total

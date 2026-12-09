@@ -193,3 +193,10 @@
 .ais-usage-line>div:last-child{text-align:end;}
 .ais-usage-price-version{display:grid;gap:5px;padding:10px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere;}
 @media(max-width:480px){.ais-usage-line{grid-template-columns:minmax(0,1fr);gap:5px;}.ais-usage-line>div:last-child{text-align:start;}.ais-usage-metric strong{font-size:1.3rem;}}
+
+/* ADM-09: media stays within the inspector, including narrow screens. */
+#ais-assets-content{display:grid;gap:16px;min-width:0;}
+#ais-asset-detail,#ais-asset-access{min-width:0;overflow-wrap:anywhere;scroll-margin-block:18px;}
+.ais-asset-media{display:block;max-width:100%;width:100%;height:auto;object-fit:contain;border-radius:8px;}
+img.ais-asset-media,video.ais-asset-media{max-height:420px;background:var(--raised);}
+#ais-asset-access a.ais-button{justify-self:start;text-decoration:none;}

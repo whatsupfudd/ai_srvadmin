@@ -118,3 +118,27 @@ functions:
   action:
     Function:
       DynRoutes: aisSimulateCost
+- id: aisAssets
+  action:
+    Function:
+      DynRoutes: aisAssets
+- id: aisAssetFilter
+  action:
+    Function:
+      DynRoutes: aisAssetFilter
+- id: aisAssetPage
+  action:
+    Function:
+      DynRoutes: aisAssetPage
+- id: aisAssetDetail
+  action:
+    Function:
+      DynRoutes: aisAssetDetail
+- id: aisAssetSave
+  action:
+    Function:
+      DynRoutes: aisAssetSave
+- id: aisAssetAccess
+  action:
+    Function:
+      DynRoutes: aisAssetAccess

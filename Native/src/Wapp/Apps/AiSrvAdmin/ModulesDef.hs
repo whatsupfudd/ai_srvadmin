@@ -7,7 +7,7 @@ import qualified Native.ABI as ABI
 import Wapp.Apps.AiSrvAdmin.Ops
 
 exports :: [(Text, [(Text, NativeLibFunction)])]
-exports = [("aisrvadmin.app", [("listCatalogue",listCatalogue),("saveProvider",saveProvider),("getOverview",getOverview),("listActivity",listActivity),("getRequestDetail",getRequestDetail),("getProvisionTree",getProvisionTree),("getAdminEditor",getAdminEditor),("saveAdmin",saveAdmin),("getResourceEditor",getResourceEditor),("saveResource",saveResource),("getConsumerEditor",getConsumerEditor),("saveConsumer",saveConsumer),("getConsumption",getConsumption),("getPricingEditor",getPricingEditor),("savePricing",savePricing),("getFinance",getFinance),("getCostBasis",getCostBasis),("saveBudget",saveBudget),("simulateCost",simulateCost)])]
+exports = [("aisrvadmin.app", [("listCatalogue",listCatalogue),("saveProvider",saveProvider),("getOverview",getOverview),("listActivity",listActivity),("getRequestDetail",getRequestDetail),("getProvisionTree",getProvisionTree),("getAdminEditor",getAdminEditor),("saveAdmin",saveAdmin),("getResourceEditor",getResourceEditor),("saveResource",saveResource),("getConsumerEditor",getConsumerEditor),("saveConsumer",saveConsumer),("getConsumption",getConsumption),("getPricingEditor",getPricingEditor),("savePricing",savePricing),("getFinance",getFinance),("getCostBasis",getCostBasis),("saveBudget",saveBudget),("simulateCost",simulateCost),("listAssets",listAssets),("getAssetDetail",getAssetDetail),("saveAsset",saveAsset),("getAssetAccess",getAssetAccess)])]
 
 ew_plugin_init :: IO ()
 ew_plugin_init = do

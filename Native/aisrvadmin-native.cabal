@@ -5,7 +5,7 @@ cabal-version: 1.12
 -- see: https://github.com/sol/hpack
 
 name:           aisrvadmin-native
-version:        0.8.0.0
+version:        0.9.0.0
 build-type:     Simple
 
 library
@@ -44,6 +44,11 @@ library
       Wapp.Apps.AiSrvAdmin.Finance.Statements
       Wapp.Apps.AiSrvAdmin.Finance.Read
       Wapp.Apps.AiSrvAdmin.Finance.Write
+      Wapp.Apps.AiSrvAdmin.Asset.Types
+      Wapp.Apps.AiSrvAdmin.Asset.Statements
+      Wapp.Apps.AiSrvAdmin.Asset.Read
+      Wapp.Apps.AiSrvAdmin.Asset.Write
+      Wapp.Apps.AiSrvAdmin.Asset.Storage
   other-modules:
       Paths_aisrvadmin_native
   hs-source-dirs:
@@ -57,8 +62,10 @@ library
     , hasql-pool
     , hasql-th
     , hasql-transaction
+    , minio-hs
     , text
     , time
+    , unliftio
     , uuid
     , vector
   default-language: Haskell2010
@@ -80,8 +87,10 @@ test-suite contracts
     , hasql-pool
     , hasql-th
     , hasql-transaction
+    , minio-hs
     , text
     , time
+    , unliftio
     , uuid
     , vector
   default-language: Haskell2010
