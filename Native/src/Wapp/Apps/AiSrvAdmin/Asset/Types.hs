@@ -49,7 +49,7 @@ instance FromJSON AccessTarget where
   parseJSON = withObject "AssetAccess" $ \o -> do
     i <- o .: "assetUid" >>= canonicalId
     m <- o .: "mode"
-    unless (m `elem` ["check","open"]) (fail "Unknown storage operation")
+    unless (m `elem` ["check","open"]) (fail "Unknown asset access operation")
     pure (AccessTarget i m)
 
 data Command = SaveMetadata Int32 Text Text Text | SetAssetStatus Int32 Int32 | SetLinkStatus Int32 Int32 Int32 deriving (Eq,Show)
@@ -100,9 +100,9 @@ instance ToJSON Commit
 data Access = Access
   { accessAsset :: Text, storageState :: Text, accessMessage :: Text
   , objectBytes :: Maybe Text, previewKind :: Maybe Text, previewUrl :: Maybe Text
-  , downloadUrl :: Maybe Text, expiresSeconds :: Maybe Int32
+  , downloadUrl :: Maybe Text
   } deriving (Eq,Generic)
--- No Show instance: signed URLs are bearer-like access material.
+-- URLs identify AssetSrv delivery routes; no storage parameters are returned.
 instance FromJSON Access
 instance ToJSON Access
 

@@ -15,6 +15,7 @@ import qualified Wapp.Apps.AiSrvAdmin.Usage.Types as U
 import qualified Wapp.Apps.AiSrvAdmin.Finance.Types as F
 
 import qualified Wapp.Apps.AiSrvAdmin.Asset.Types as AS
+import qualified Wapp.Apps.AiSrvAdmin.Asset.Storage as ASH
 
 check :: String -> Bool -> IO ()
 check label ok = if ok then putStrLn ("PASS: " ++ label) else fail label
@@ -149,5 +150,14 @@ main = do
   let ar09 = AS.Row "1" "fixture-uuid" "2026-12-08 12:00:00" 1 Nothing (Just "image/png") "9007199254740993" 2 "2" "1" "1"
       ad09 = AS.Detail ar09 Nothing (Just "fixture") True [AS.Link "2" 1 "2026-12-08 12:00:00" "response-uuid" "3" "request-uuid" "fixture consumer" "fixture provider"] Nothing "2026-12-08T12:00:00Z" "UTC"
   check "asset detail typed roundtrip preserves large bytes" (A.eitherDecode (A.encode ad09)==Right ad09)
-  let ax09 = AS.Access "1" "size_match" "fixture" (Just "9007199254740993") Nothing Nothing Nothing Nothing
+  let ax09 = AS.Access "1" "size_match" "fixture" (Just "9007199254740993") Nothing Nothing Nothing
   check "asset storage check roundtrip has no URL" (case A.eitherDecode (A.encode ax09) of Right x -> x==ax09; Left _ -> False)
+
+  let httpRow = ar09 { AS.assetId = "2ef0b968-6bc0-48a3-b716-18953931dadc" }
+      obs = ASH.Observation "1" "2ef0b968-6bc0-48a3-b716-18953931dadc" "size_match" (Just "image/png") (Just "9007199254740993")
+  check "AssetSrv URL uses only service address and exact identity" (ASH.assetSrvUrl "https://assets.example.test/" httpRow "preview" == Just "https://assets.example.test/aisadm/asset/2ef0b968-6bc0-48a3-b716-18953931dadc/1/preview")
+  check "AssetSrv rejects invalid base and mode" (all (\b -> ASH.assetSrvUrl b httpRow "info" == Nothing) ["ftp://assets.example.test","https://u:p@assets.example.test","https://assets.example.test?x=y","https://assets.example.test/#x","https://assets.example.test/../x"] && ASH.assetSrvUrl "https://assets.example.test" httpRow "delete" == Nothing)
+  check "AssetSrv validates exact observation and large size" (ASH.validateObservation httpRow obs == Right "9007199254740993")
+  check "AssetSrv refuses mismatched observation" (ASH.validateObservation httpRow (ASH.Observation "2" (AS.assetId httpRow) "size_match" (Just "image/png") (Just "9007199254740993")) == Left "metadata_disagreement")
+  check "AssetSrv refuses mismatched size" (ASH.validateObservation httpRow (ASH.Observation "1" (AS.assetId httpRow) "size_match" (Just "image/png") (Just "1")) == Left "metadata_disagreement")
+  check "AssetSrv retains explicit failure state" (ASH.validateObservation httpRow (ASH.Observation "1" (AS.assetId httpRow) "size_limit" (Just "image/png") (Just "9007199254740993")) == Left "size_limit")

@@ -5,7 +5,7 @@ cabal-version: 1.12
 -- see: https://github.com/sol/hpack
 
 name:           aisrvadmin-native
-version:        0.9.0.0
+version:        0.9.1.0
 build-type:     Simple
 
 library
@@ -62,7 +62,10 @@ library
     , hasql-pool
     , hasql-th
     , hasql-transaction
-    , minio-hs
+    , http-client
+    , http-client-tls
+    , http-types
+    , network-uri
     , text
     , time
     , unliftio
@@ -87,7 +90,10 @@ test-suite contracts
     , hasql-pool
     , hasql-th
     , hasql-transaction
-    , minio-hs
+    , http-client
+    , http-client-tls
+    , http-types
+    , network-uri
     , text
     , time
     , unliftio

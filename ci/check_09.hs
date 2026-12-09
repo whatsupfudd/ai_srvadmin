@@ -70,11 +70,14 @@ main = do
     assert ("asset SQL field "++k) (("'"++k++"'") `isInfixOf` assetSql)
     assert ("asset Native field "++k) (contains (k++" ::") assetTypes)
     assert ("asset Elm field "++k) (("\""++k++"\"") `isInfixOf` assetDomain)
-  forM_ ["committedAsset","committedMessage","accessAsset","storageState","accessMessage","objectBytes","previewKind","previewUrl","downloadUrl","expiresSeconds"] $ \k -> do
+  forM_ ["committedAsset","committedMessage","accessAsset","storageState","accessMessage","objectBytes","previewKind","previewUrl","downloadUrl"] $ \k -> do
     assert ("asset Native response "++k) (contains (k++" ::") assetTypes)
     assert ("asset Elm response "++k) (("\""++k++"\"") `isInfixOf` assetDomain)
   assert "exact Activity linkage" (all (`isInfixOf` activitySql) ["'assetUid',a.uid::text","r.entry_key=b.q->>'search'"] && contains "assetUid :: Text" activityTypes && contains "str \"assetUid\"" activityDomain)
   assert "bounded rows and scoped links" (all (`isInfixOf` assetSql) ["limit 21","limit 20","limit 51","limit 50","where asset_fk=$1::int4 and uid=$2::int4"])
   assert "no physical mutation" (not (any (`isInfixOf` assetSql) ["delete from","truncate ","set version=","set size="]))
-  assert "object access metadata check and temporary link" (all (`isInfixOf` assetStorage) ["Mn.statObject","Mn.presignedGetObjectUrl","eidRows a /= \"1\"","expected/=Just n","expiry = 900"] && not ("Mn.removeObject" `isInfixOf` assetStorage))
+  deps <- readFile "Native/package.yaml"
+  stack <- readFile "Native/stack.yaml"
+  assert "AssetSrv HTTP metadata only" (all (`isInfixOf` assetStorage) ["AISADM_ASSETSRV_BASE_URL","H.withResponse","H.redirectCount=0","bounded 8192","validateObservation","/aisadm/asset/","eidRows a /= \"1\""] && not (any (`isInfixOf` assetStorage) ["Network.Minio","AISADM_S3_","presignedGetObjectUrl","statObject"]))
+  assert "no direct storage dependency" (not ("- minio-hs" `isInfixOf` deps) && not ("Minio/minio-hs" `isInfixOf` stack))
   putStrLn "PASS: ADM09 cumulative static routes, exports, fields and lifecycle conventions"

@@ -101,8 +101,8 @@ accessButton : String -> String -> String -> Html msg
 accessButton ident mode label = H.button (Mx.invokeWithSwap "#ais-asset-access" "aisAssetAccess" (params [("assetUid",ident),("mode",mode)]) [A.type_ "button",A.class "ais-button"]) [H.text label]
 accessControls : D.Row -> Html msg
 accessControls a = accessRegion
-    [H.h3 [] [H.text "Object storage"],note "Explicitly check the configured S3 bucket, or request a short-lived content link. No object bytes pass through the WebSocket."
-    ,H.div [A.class "ais-inline"] ([accessButton a.assetUid "check" "Check object"] ++ (if a.assetStatus==1 && a.eidRows=="1" then [accessButton a.assetUid "open" "Open content"] else []))]
+    [H.h3 [] [H.text "AssetSrv delivery"],note "Ask AssetSrv to check the object or provide HTTP preview and download links. No object bytes pass through the WebSocket."
+    ,H.div [A.class "ais-inline"] ([accessButton a.assetUid "check" "Check via AssetSrv"] ++ (if a.assetStatus==1 && a.eidRows=="1" then [accessButton a.assetUid "open" "Open content"] else []))]
 
 -- Navigate with the exact ledger-qualified invocation identity.
 requestButton : D.Link -> Html msg
@@ -131,15 +131,15 @@ detailView d =
         ,if a.eidRows/="1" then note "This UUID is shared by several records. The storage key has no database version component. Content access is withheld." else H.text ""
         ,accessControls a
         ,H.node "details" [A.class "ais-disclosure"] [H.node "summary" [] [H.text "Metadata"],metadataForm d]
-        ,H.node "details" [A.class "ais-disclosure"] [H.node "summary" [] [H.text "Asset lifecycle"],note "Disabling or retiring updates this record only. Links and S3 object remain; previously issued URLs may still work. AI Server ownership checks operate by UUID.",form a.assetUid "setAssetStatus" [Admin.statusField a.assetStatus,Admin.submit "Save asset status"]]
+        ,H.node "details" [A.class "ais-disclosure"] [H.node "summary" [] [H.text "Asset lifecycle"],note "Disabling or retiring updates this record only. Links and S3 object remain; AssetSrv rechecks catalogue status on each new delivery request. Content already received cannot be revoked. AI Server ownership checks operate by UUID.",form a.assetUid "setAssetStatus" [Admin.statusField a.assetStatus,Admin.submit "Save asset status"]]
         ,H.section [A.class "ais-credential-section"] ([H.h3 [] [H.text ("Lineage · showing " ++ String.fromInt (List.length d.lineage) ++ " of " ++ a.linkCount)],note "All recorded link statuses are included. Association edits do not change the asset or request. Structured requests have no authoritative asset FK path."] ++ List.map (linkView a.assetUid) d.lineage ++ [H.div [A.class "ais-inline"] (detailButton a.assetUid "0" "Reload first associations" :: more)])]
 
 commitView : D.Commit -> Html msg
 commitView c = detailRegion True [H.h2 [] [H.text "Change committed"],H.p [A.class "ais-feedback"] [H.text c.committedMessage],note "The inventory retains its previous snapshot until refreshed.",detailButton c.committedAsset "0" "Reopen saved record"]
 
 accessError : String -> String -> Html msg
-accessError code message = accessRegion [H.h3 [] [H.text "Storage access"],H.p [A.class "ais-feedback ais-error"] [H.text message],note code]
--- Do not embed active documents or arbitrary URLs; signed URLs come only from Native.
+accessError code message = accessRegion [H.h3 [] [H.text "AssetSrv access"],H.p [A.class "ais-feedback ais-error"] [H.text message],note code]
+-- Do not embed active documents or arbitrary URLs; AssetSrv URLs come only from Native.
 safeUrl : String -> Bool
 safeUrl u = String.startsWith "https://" u || String.startsWith "http://" u
 preview : D.Access -> List (Html msg)
@@ -154,12 +154,9 @@ preview r = case (r.previewKind,r.previewUrl) of
     _ -> []
 accessView : D.Access -> Html msg
 accessView r = accessRegion
-    ([H.h3 [] [H.text "Object storage"],note r.accessMessage,metric "Asset record" r.accessAsset,metric "Check result" r.storageState,metric "Object size (bytes)" (value r.objectBytes)]
+    ([H.h3 [] [H.text "AssetSrv delivery"],note r.accessMessage,metric "Asset record" r.accessAsset,metric "Check result" r.storageState,metric "Object size (bytes)" (value r.objectBytes)]
     ++ preview r
     ++ (case r.downloadUrl of
-        Just url -> if safeUrl url then [H.a [A.href url,A.attribute "target" "_blank",A.attribute "rel" "noopener noreferrer",A.attribute "referrerpolicy" "no-referrer",A.class "ais-button"] [H.text "Open download link"]] else []
+        Just url -> if safeUrl url then [H.a [A.href url,A.attribute "target" "_blank",A.attribute "rel" "noopener noreferrer",A.attribute "referrerpolicy" "no-referrer",A.class "ais-button"] [H.text "Download via AssetSrv"]] else []
         Nothing -> [])
-    ++ (case r.expiresSeconds of
-        Just s -> [note ("Expires after " ++ String.fromInt s ++ " seconds. Reopen the record and request a fresh link if needed.")]
-        Nothing -> [])
-    ++ [H.div [A.class "ais-inline"] [detailButton r.accessAsset "0" "Reopen asset / clear link"]])
+    ++ [H.div [A.class "ais-inline"] [detailButton r.accessAsset "0" "Reopen asset / clear preview"]])

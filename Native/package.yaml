@@ -1,5 +1,5 @@
 name: aisrvadmin-native
-version: 0.9.0.0
+version: 0.9.1.0
 dependencies:
 - base >= 4.17 && < 5
 - aeson >= 2
@@ -13,7 +13,10 @@ dependencies:
 - hasql-th
 - hasql-transaction
 - ew-general
-- minio-hs
+- http-client
+- http-client-tls
+- http-types
+- network-uri
 - unliftio
 library:
   source-dirs: src

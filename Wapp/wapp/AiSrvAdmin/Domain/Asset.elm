@@ -51,9 +51,9 @@ type alias Commit = { committedAsset : String, committedMessage : String }
 commitDecoder : Decoder Commit
 commitDecoder = D.map2 Commit (A.str "committedAsset") (A.str "committedMessage")
 
-type alias Access = { accessAsset : String, storageState : String, accessMessage : String, objectBytes : Maybe String, previewKind : Maybe String, previewUrl : Maybe String, downloadUrl : Maybe String, expiresSeconds : Maybe Int }
+type alias Access = { accessAsset : String, storageState : String, accessMessage : String, objectBytes : Maybe String, previewKind : Maybe String, previewUrl : Maybe String, downloadUrl : Maybe String }
 accessDecoder : Decoder Access
-accessDecoder = D.map8 Access (A.str "accessAsset") (A.str "storageState") (A.str "accessMessage") (A.maybeStr "objectBytes") (A.maybeStr "previewKind") (A.maybeStr "previewUrl") (A.maybeStr "downloadUrl") (D.field "expiresSeconds" (D.nullable D.int))
+accessDecoder = D.map7 Access (A.str "accessAsset") (A.str "storageState") (A.str "accessMessage") (A.maybeStr "objectBytes") (A.maybeStr "previewKind") (A.maybeStr "previewUrl") (A.maybeStr "downloadUrl")
 
 commandDecoder : Decoder E.Value
 commandDecoder = A.str "operation" |> D.andThen (\op ->
